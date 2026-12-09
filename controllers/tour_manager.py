@@ -393,6 +393,36 @@ class QuanLyTour:
                 return tour
         return None
     
+    # Tao ma khach hang tu dong
+    def tao_ma_khach_hang(self):
+        so = 1
+    
+        while True:
+            ma_kh = f"KH{so:03d}"
+    
+            if self.lay_khach_hang_theo_ma(ma_kh) is None:
+                return ma_kh
+    
+            so += 1
+            
+    # Tao ma tai khoan tu dong
+    def tao_ma_tai_khoan(self, quan_ly_tai_khoan):
+        so = 1
+
+        while True:
+            ma_tk = f"TK{so:03d}"
+            trung_ma = False
+
+            for tk in quan_ly_tai_khoan.ds_tai_khoan:
+                if tk.ma_tai_khoan == ma_tk:
+                    trung_ma = True
+                    break
+
+            if not trung_ma:
+                return ma_tk
+
+            so += 1
+    
     # Tìm khách hàng theo mã
     def lay_khach_hang_theo_ma(self, ma_kh):
         for kh in self.ds_khach_hang:
@@ -414,6 +444,147 @@ class QuanLyTour:
             self.ds_khach_hang.remove(khach_hang)
             return False
         
+    
+    # Dang ky tai khoan lien ket khach hang
+    def dang_ky_khach_hang(self, quan_ly_tai_khoan,
+                          ho_ten, sdt, email,
+                          ten_dang_nhap, mat_khau):
+
+        ho_ten = ho_ten.strip()
+        sdt = sdt.strip()
+        email = email.strip()
+        ten_dang_nhap = ten_dang_nhap.strip()
+
+        # Kiem tra ten dang nhap va mat khau
+        if not ten_dang_nhap:
+            raise ValueError("Tên đăng nhập không được để trống")
+
+        if not mat_khau.strip():
+            raise ValueError("Mật khẩu không được để trống")
+
+        # Kiem tra trung ten dang nhap
+        for tk in quan_ly_tai_khoan.ds_tai_khoan:
+            if tk.ten_dang_nhap == ten_dang_nhap:
+                raise ValueError("Tên đăng nhập đã tồn tại")
+
+        # Tao ma tu dong
+        ma_kh = self.tao_ma_khach_hang()
+        ma_tk = self.tao_ma_tai_khoan(quan_ly_tai_khoan)
+
+        # Tao khach hang va kiem tra du lieu
+        khach_hang = KhachHang(
+            ma_kh,
+            ho_ten,
+            sdt,
+            email
+        )
+
+        # Luu khach hang
+        if not self.them_khach_hang(khach_hang):
+            raise ValueError("Không thể lưu khách hàng")
+
+        # Dang ky tai khoan
+        try:
+            tai_khoan = quan_ly_tai_khoan.dang_ky(
+                ma_tk,
+                ten_dang_nhap,
+                mat_khau,
+                ho_ten,
+                ma_kh
+            )
+
+        except Exception:
+            # Hoan tac khi khong luu duoc tai khoan
+            self.ds_khach_hang.remove(khach_hang)
+
+            if not self.luu_du_lieu():
+                self.ds_khach_hang.append(khach_hang)
+
+                raise RuntimeError(
+                    "Đăng ký thất bại và không thể hoàn tác "
+                    "dữ liệu khách hàng. Cần kiểm tra file JSON."
+                )
+
+            raise
+
+        return tai_khoan
+
+    # Sua thong tin khach hang
+    def sua_khach_hang(self, ma_kh, ho_ten, sdt, email):
+
+        kh = self.lay_khach_hang_theo_ma(ma_kh)
+
+        if kh is None:
+            print("Khách hàng không tồn tại!")
+            return False
+
+        # Kiem tra du lieu moi
+        try:
+            kh_moi = KhachHang(
+                ma_kh,
+                ho_ten.strip(),
+                sdt.strip(),
+                email.strip()
+            )
+
+        except ValueError as loi:
+            print(loi)
+            return False
+
+        # Luu thong tin cu
+        ho_ten_cu = kh.ho_ten
+        sdt_cu = kh.sdt
+        email_cu = kh.email
+
+        # Cap nhat thong tin
+        kh.ho_ten = kh_moi.ho_ten
+        kh.sdt = kh_moi.sdt
+        kh.email = kh_moi.email
+
+        if self.luu_du_lieu():
+            return True
+
+        # Hoan tac khi luu that bai
+        kh.ho_ten = ho_ten_cu
+        kh.sdt = sdt_cu
+        kh.email = email_cu
+
+        return False
+
+    # Xoa khach hang
+    def xoa_khach_hang(self, ma_kh, quan_ly_tai_khoan):
+
+        kh = self.lay_khach_hang_theo_ma(ma_kh)
+
+        if kh is None:
+            print("Khách hàng không tồn tại!")
+            return False
+
+        # Kiem tra phieu dat lien ket
+        for phieu in self.ds_phieu_dat:
+            if phieu.khach_hang.ma_kh == ma_kh:
+                print("Khách hàng đã có phiếu đặt tour!")
+                return False
+
+        # Kiem tra tai khoan lien ket
+        for tk in quan_ly_tai_khoan.ds_tai_khoan:
+            if tk.ma_khach_hang == ma_kh:
+                print("Khách hàng đã có tài khoản liên kết!")
+                return False
+
+        # Luu vi tri truoc khi xoa
+        vi_tri = self.ds_khach_hang.index(kh)
+
+        self.ds_khach_hang.remove(kh)
+
+        if self.luu_du_lieu():
+            return True
+
+        # Hoan tac khi luu that bai
+        self.ds_khach_hang.insert(vi_tri, kh)
+
+        return False    
+    
     # Tìm dịch vụ theo mã
     def lay_dich_vu_theo_ma(self, ma_dv):
         for dv in self.ds_dich_vu:
@@ -434,7 +605,76 @@ class QuanLyTour:
         else:
             self.ds_dich_vu.remove(dich_vu)
             return False
-        
+      
+    # Sua thong tin dich vu
+    def sua_dich_vu(self, ma_dv, ten_dv, don_gia):
+
+        dv = self.lay_dich_vu_theo_ma(ma_dv)
+
+        if dv is None:
+            print("Dịch vụ không tồn tại!")
+            return False
+
+        # Kiem tra du lieu moi
+        try:
+            dv_moi = DichVu(
+                ma_dv,
+                ten_dv.strip(),
+                don_gia
+            )
+
+        except ValueError as loi:
+            print(loi)
+            return False
+
+        # Luu thong tin cu
+        ten_dv_cu = dv.ten_dv
+        don_gia_cu = dv.don_gia
+
+        # Cap nhat thong tin
+        dv.ten_dv = dv_moi.ten_dv
+        dv.don_gia = dv_moi.don_gia
+
+        if self.luu_du_lieu():
+            return True
+
+        # Hoan tac khi luu that bai
+        dv.ten_dv = ten_dv_cu
+        dv.don_gia = don_gia_cu
+
+        return False
+
+    # Xoa dich vu
+    def xoa_dich_vu(self, ma_dv):
+
+        dv = self.lay_dich_vu_theo_ma(ma_dv)
+
+        if dv is None:
+            print("Dịch vụ không tồn tại!")
+            return False
+
+        # Kiem tra dich vu trong phieu dat
+        for phieu in self.ds_phieu_dat:
+
+            for dich_vu in phieu.ds_dich_vu:
+
+                if dich_vu.ma_dv == ma_dv:
+                    print("Dịch vụ đang có phiếu đặt liên kết!")
+                    return False
+
+        # Luu vi tri truoc khi xoa
+        vi_tri = self.ds_dich_vu.index(dv)
+
+        self.ds_dich_vu.remove(dv)
+
+        if self.luu_du_lieu():
+            return True
+
+        # Hoan tac khi luu that bai
+        self.ds_dich_vu.insert(vi_tri, dv)
+
+        return False
+    
     # Lấy danh sách phiếu đặt tour
     def lay_ds_phieu_dat(self):
         return self.ds_phieu_dat
@@ -1709,6 +1949,766 @@ if __name__ == "__main__":
     )
 
     tong_ket_nhom(ket_qua_nhom)
+    
+    
+    # ==========================================
+    # NHOM 15: KIEM THU DANG KY TAI KHOAN
+    # ==========================================
+
+    print("\nNHÓM 15: ĐĂNG KÝ TÀI KHOẢN")
+    ket_qua_nhom = []
+
+    import models.user as user_module
+    from models.user import QuanLyTaiKhoan
+
+    # Su dung file kiem thu rieng
+    file_users_cu = user_module.USERS_FILE
+    user_module.USERS_FILE = "data/test_users_dang_ky.json"
+
+    try:
+        luu_json(user_module.USERS_FILE, [])
+
+        ql_dang_ky = tao_quan_ly(
+            "data/test_dang_ky.json",
+            {
+                "tours": [],
+                "customers": [],
+                "services": [],
+                "bookings": [],
+                "destinations": []
+            }
+        )
+
+        ql_tk = QuanLyTaiKhoan()
+
+        # 15.1. Dang ky thanh cong
+        tk1 = ql_dang_ky.dang_ky_khach_hang(
+            ql_tk,
+            "Nguyễn Văn An",
+            "0901234567",
+            "an@example.com",
+            "nguyenvanan",
+            "123456"
+        )
+
+        kiem_tra("Mã khách hàng", tk1.ma_khach_hang, "KH001")
+
+        kiem_tra("Mã tài khoản", tk1.ma_tai_khoan, "TK001")
+
+        kiem_tra("Quyền tài khoản", tk1.vai_tro, "User")
+
+        # 15.2. Tao ma tu dong
+        tk2 = ql_dang_ky.dang_ky_khach_hang(
+            ql_tk,
+            "Trần Văn Bình",
+            "0912345678",
+            "binh@example.com",
+            "tranvanbinh",
+            "123456"
+        )
+
+        kiem_tra("Mã khách hàng tiếp theo",
+                 tk2.ma_khach_hang, "KH002")
+
+        kiem_tra("Mã tài khoản tiếp theo",
+                 tk2.ma_tai_khoan, "TK002")
+
+        # 15.3. Trung ten dang nhap
+        try:
+            ql_dang_ky.dang_ky_khach_hang(
+                ql_tk,
+                "Lê Văn Minh",
+                "0923456789",
+                "minh@example.com",
+                "nguyenvanan",
+                "123456"
+            )
+
+            kiem_tra("Chặn trùng tên đăng nhập", False)
+
+        except ValueError:
+            kiem_tra("Chặn trùng tên đăng nhập", True)
+
+        # 15.4. Kiem tra so luong
+        kiem_tra("Số khách hàng",
+                 len(ql_dang_ky.ds_khach_hang), 2)
+
+        kiem_tra("Số tài khoản",
+                 len(ql_tk.ds_tai_khoan), 2)
+        
+        # 15.5. Kiem tra so dien thoai khong hop le
+        try:
+            ql_dang_ky.dang_ky_khach_hang(
+                ql_tk,
+                "Lê Văn Minh",
+                "123",
+                "minh@example.com",
+                "levanminh",
+                "123456"
+            )
+
+            kiem_tra("Chặn số điện thoại sai", False)
+
+        except ValueError:
+            kiem_tra("Chặn số điện thoại sai", True)
+
+        # 15.6. Kiem tra email khong hop le
+        try:
+            ql_dang_ky.dang_ky_khach_hang(
+                ql_tk,
+                "Lê Văn Minh",
+                "0923456789",
+                "email-sai",
+                "levanminh",
+                "123456"
+            )
+
+            kiem_tra("Chặn email sai", False)
+
+        except ValueError:
+            kiem_tra("Chặn email sai", True)
+
+        # 15.7. Kiem tra mat khau trong
+        try:
+            ql_dang_ky.dang_ky_khach_hang(
+                ql_tk,
+                "Lê Văn Minh",
+                "0923456789",
+                "minh@example.com",
+                "levanminh",
+                ""
+            )
+
+            kiem_tra("Chặn mật khẩu trống", False)
+
+        except ValueError:
+            kiem_tra("Chặn mật khẩu trống", True)
+
+        # 15.8. Gia lap loi luu tai khoan
+        du_lieu_truoc = doc_json(ql_dang_ky.file_path, {})
+        tai_khoan_truoc = doc_json(user_module.USERS_FILE, [])
+
+        duong_dan_cu = user_module.USERS_FILE
+
+        # Dung thu muc thay cho duong dan file
+        user_module.USERS_FILE = "data"
+
+        try:
+            ql_dang_ky.dang_ky_khach_hang(
+                ql_tk,
+                "Lê Văn Minh",
+                "0923456789",
+                "minh@example.com",
+                "levanminh",
+                "123456"
+            )
+
+            kiem_tra("Phát hiện lỗi lưu tài khoản", False)
+
+        except Exception:
+            kiem_tra("Phát hiện lỗi lưu tài khoản", True)
+
+        finally:
+            user_module.USERS_FILE = duong_dan_cu
+
+        # 15.9. Kiem tra rollback
+        kiem_tra(
+            "Rollback số khách hàng",
+            len(ql_dang_ky.ds_khach_hang),
+            2
+        )
+
+        kiem_tra(
+            "Bảo toàn số tài khoản",
+            len(ql_tk.ds_tai_khoan),
+            2
+        )
+
+        kiem_tra(
+            "Bảo toàn file dữ liệu khách hàng",
+            doc_json(ql_dang_ky.file_path, {}),
+            du_lieu_truoc
+        )
+
+        kiem_tra(
+            "Bảo toàn file dữ liệu tài khoản",
+            doc_json(user_module.USERS_FILE, []),
+            tai_khoan_truoc
+        )
+
+        # 15.10. Doc lai du lieu tu JSON
+        ql_khoi_phuc = QuanLyTour(ql_dang_ky.file_path)
+        tk_khoi_phuc = QuanLyTaiKhoan()
+
+        kiem_tra(
+            "Khôi phục số khách hàng",
+            len(ql_khoi_phuc.ds_khach_hang),
+            2
+        )
+
+        kiem_tra(
+            "Khôi phục số tài khoản",
+            len(tk_khoi_phuc.ds_tai_khoan),
+            2
+        )
+
+        # Kiem tra lien ket tai khoan va khach hang
+        lien_ket_hop_le = True
+
+        for tai_khoan in tk_khoi_phuc.ds_tai_khoan:
+
+            kh = ql_khoi_phuc.lay_khach_hang_theo_ma(
+                tai_khoan.ma_khach_hang
+            )
+
+            if kh is None:
+                lien_ket_hop_le = False
+                break
+
+        kiem_tra(
+            "Khôi phục đúng liên kết tài khoản - khách hàng",
+            lien_ket_hop_le,
+            True
+        )
+
+        # 15.11. Gia lap loi luu khach hang
+        file_data_cu = ql_dang_ky.file_path
+
+        du_lieu_truoc = doc_json(file_data_cu, {})
+        tai_khoan_truoc = doc_json(user_module.USERS_FILE, [])
+
+        ql_dang_ky.file_path = "data"
+
+        try:
+            ql_dang_ky.dang_ky_khach_hang(
+                ql_tk,
+                "Lê Văn Minh",
+                "0923456789",
+                "minh@example.com",
+                "levanminh",
+                "123456"
+            )
+
+            kiem_tra("Phát hiện lỗi lưu khách hàng", False)
+
+        except Exception:
+            kiem_tra("Phát hiện lỗi lưu khách hàng", True)
+
+        finally:
+            ql_dang_ky.file_path = file_data_cu
+
+        kiem_tra(
+            "Bảo toàn số khách hàng khi lưu lỗi",
+            len(ql_dang_ky.ds_khach_hang),
+            2
+        )
+
+        kiem_tra(
+            "Không tạo tài khoản khi lưu khách hàng lỗi",
+            len(ql_tk.ds_tai_khoan),
+            2
+        )
+
+        kiem_tra(
+            "Bảo toàn file khách hàng khi lưu lỗi",
+            doc_json(file_data_cu, {}),
+            du_lieu_truoc
+        )
+
+        kiem_tra(
+            "Bảo toàn file tài khoản khi lưu khách hàng lỗi",
+            doc_json(user_module.USERS_FILE, []),
+            tai_khoan_truoc
+        )
+
+    finally:
+        user_module.USERS_FILE = file_users_cu
+
+    tong_ket_nhom(ket_qua_nhom)
+
+    
+    # ==========================================
+    # NHOM 16: QUAN LY KHACH HANG
+    # ==========================================
+
+    print("\n=== 16. QUẢN LÝ KHÁCH HÀNG ===")
+    ket_qua_nhom = []
+
+    import models.user as user_module
+    from models.user import QuanLyTaiKhoan
+
+    file_users_cu = user_module.USERS_FILE
+    user_module.USERS_FILE = "data/test_users_khach_hang.json"
+
+    try:
+        luu_json(user_module.USERS_FILE, [])
+
+        ql_kh = tao_quan_ly(
+            "data/test_quan_ly_khach_hang.json",
+            du_lieu_mau
+        )
+
+        ql_tk_kh = QuanLyTaiKhoan()
+
+        # 16.1. Them khach hang
+        kh2 = KhachHang(
+            "KH02",
+            "Trần Văn Bình",
+            "0901234567",
+            "binh@example.com"
+        )
+
+        kiem_tra(
+            "Thêm khách hàng",
+            ql_kh.them_khach_hang(kh2)
+        )
+
+        # 16.2. Sua khach hang hop le
+        kiem_tra(
+            "Sửa khách hàng hợp lệ",
+            ql_kh.sua_khach_hang(
+                "KH02",
+                "Trần Văn Bình Mới",
+                "0987654321",
+                "binhmoi@example.com"
+            )
+        )
+
+        kh = ql_kh.lay_khach_hang_theo_ma("KH02")
+
+        kiem_tra(
+            "Cập nhật đúng họ tên",
+            kh.ho_ten,
+            "Trần Văn Bình Mới"
+        )
+
+        kiem_tra(
+            "Cập nhật đúng số điện thoại",
+            kh.sdt,
+            "0987654321"
+        )
+
+        kiem_tra(
+            "Cập nhật đúng email",
+            kh.email,
+            "binhmoi@example.com"
+        )
+
+        kiem_tra(
+            "Giữ nguyên mã khách hàng",
+            kh.ma_kh,
+            "KH02"
+        )
+
+        # 16.3. Sua du lieu khong hop le
+        kiem_tra(
+            "Chặn sửa số điện thoại sai",
+            ql_kh.sua_khach_hang(
+                "KH02",
+                "Tên mới",
+                "123",
+                "binh@example.com"
+            ),
+            False
+        )
+
+        kiem_tra(
+            "Chặn sửa email sai",
+            ql_kh.sua_khach_hang(
+                "KH02",
+                "Tên mới",
+                "0987654321",
+                "email-sai"
+            ),
+            False
+        )
+
+        kiem_tra(
+            "Bảo toàn họ tên khi sửa sai",
+            kh.ho_ten,
+            "Trần Văn Bình Mới"
+        )
+
+        # 16.4. Sua khach hang khong ton tai
+        kiem_tra(
+            "Chặn sửa khách hàng không tồn tại",
+            ql_kh.sua_khach_hang(
+                "KH999",
+                "Nguyễn Văn Minh",
+                "0901234567",
+                "minh@example.com"
+            ),
+            False
+        )
+
+        # 16.5. Xoa khach hang co phieu dat
+        phieu_kh = PhieuDatTour(
+            "PD_KH01",
+            ql_kh.lay_khach_hang_theo_ma("KH01"),
+            ql_kh.lay_tour_theo_ma("ND01"),
+            1
+        )
+
+        kiem_tra(
+            "Tạo phiếu đặt liên kết khách hàng",
+            ql_kh.them_phieu_dat(phieu_kh)
+        )
+
+        kiem_tra(
+            "Chặn xóa khách hàng có phiếu đặt",
+            ql_kh.xoa_khach_hang("KH01", ql_tk_kh),
+            False
+        )
+
+        # 16.6. Xoa khach hang co tai khoan
+        tk_kh = ql_kh.dang_ky_khach_hang(
+            ql_tk_kh,
+            "Lê Văn Minh",
+            "0923456789",
+            "minh@example.com",
+            "levanminh",
+            "123456"
+        )
+
+        kiem_tra(
+            "Chặn xóa khách hàng có tài khoản",
+            ql_kh.xoa_khach_hang(
+                tk_kh.ma_khach_hang,
+                ql_tk_kh
+            ),
+            False
+        )
+
+        # 16.7. Gia lap loi luu khi sua va xoa
+        file_cu = ql_kh.file_path
+        du_lieu_truoc = doc_json(file_cu, {})
+
+        ql_kh.file_path = "data"
+
+        try:
+            kiem_tra(
+                "Phát hiện lỗi lưu khi sửa khách hàng",
+                ql_kh.sua_khach_hang(
+                    "KH02",
+                    "Tên thay đổi",
+                    "0901111222",
+                    "new@example.com"
+                ),
+                False
+            )
+
+            kiem_tra(
+                "Rollback thông tin khách hàng",
+                kh.to_dict(),
+                {
+                    "ma_kh": "KH02",
+                    "ho_ten": "Trần Văn Bình Mới",
+                    "sdt": "0987654321",
+                    "email": "binhmoi@example.com"
+                }
+            )
+
+            kiem_tra(
+                "Phát hiện lỗi lưu khi xóa khách hàng",
+                ql_kh.xoa_khach_hang(
+                    "KH02",
+                    ql_tk_kh
+                ),
+                False
+            )
+
+            kiem_tra(
+                "Rollback khách hàng đã xóa",
+                ql_kh.lay_khach_hang_theo_ma("KH02") is kh
+            )
+
+        finally:
+            ql_kh.file_path = file_cu
+
+        kiem_tra(
+            "Bảo toàn file khách hàng khi lưu lỗi",
+            doc_json(file_cu, {}),
+            du_lieu_truoc
+        )
+
+        # 16.8. Xoa khach hang hop le
+        kiem_tra(
+            "Xóa khách hàng không có liên kết",
+            ql_kh.xoa_khach_hang(
+                "KH02",
+                ql_tk_kh
+            )
+        )
+
+        kiem_tra(
+            "Khách hàng không còn trong danh sách",
+            ql_kh.lay_khach_hang_theo_ma("KH02"),
+            None
+        )
+
+        kiem_tra(
+            "Chặn xóa khách hàng không tồn tại",
+            ql_kh.xoa_khach_hang(
+                "KH999",
+                ql_tk_kh
+            ),
+            False
+        )
+
+        # 16.9. Doc lai du lieu
+        ql_kh_moi = QuanLyTour(file_cu)
+
+        kiem_tra(
+            "Khách hàng đã xóa không còn trong JSON",
+            ql_kh_moi.lay_khach_hang_theo_ma("KH02"),
+            None
+        )
+
+        kiem_tra(
+            "Bảo toàn khách hàng có phiếu đặt",
+            ql_kh_moi.lay_khach_hang_theo_ma(
+                "KH01"
+            ) is not None
+        )
+
+        kiem_tra(
+            "Bảo toàn khách hàng có tài khoản",
+            ql_kh_moi.lay_khach_hang_theo_ma(
+                tk_kh.ma_khach_hang
+            ) is not None
+        )
+
+    finally:
+        user_module.USERS_FILE = file_users_cu
+
+    tong_ket_nhom(ket_qua_nhom)
+
+    
+    # ==========================================
+    # NHOM 17: QUAN LY DICH VU
+    # ==========================================
+
+    print("\n=== 17. QUẢN LÝ DỊCH VỤ ===")
+    ket_qua_nhom = []
+
+    ql_dv = tao_quan_ly(
+        "data/test_quan_ly_dich_vu.json",
+        du_lieu_mau
+    )
+
+    # 17.1. Them dich vu
+    dv3 = DichVu(
+        "DV03",
+        "Ăn uống",
+        200000
+    )
+
+    kiem_tra(
+        "Thêm dịch vụ",
+        ql_dv.them_dich_vu(dv3)
+    )
+
+    # 17.2. Sua dich vu hop le
+    kiem_tra(
+        "Sửa dịch vụ hợp lệ",
+        ql_dv.sua_dich_vu(
+            "DV03",
+            "Ăn uống cao cấp",
+            350000
+        )
+    )
+
+    dv = ql_dv.lay_dich_vu_theo_ma("DV03")
+
+    kiem_tra(
+        "Cập nhật đúng tên dịch vụ",
+        dv.ten_dv,
+        "Ăn uống cao cấp"
+    )
+
+    kiem_tra(
+        "Cập nhật đúng đơn giá",
+        dv.don_gia,
+        350000
+    )
+
+    kiem_tra(
+        "Giữ nguyên mã dịch vụ",
+        dv.ma_dv,
+        "DV03"
+    )
+
+    # 17.3. Sua dich vu khong hop le
+    kiem_tra(
+        "Chặn đơn giá âm",
+        ql_dv.sua_dich_vu(
+            "DV03",
+            "Ăn uống",
+            -100000
+        ),
+        False
+    )
+
+    kiem_tra(
+        "Chặn tên dịch vụ trống",
+        ql_dv.sua_dich_vu(
+            "DV03",
+            "",
+            200000
+        ),
+        False
+    )
+
+    kiem_tra(
+        "Bảo toàn đơn giá khi sửa sai",
+        dv.don_gia,
+        350000
+    )
+
+    kiem_tra(
+        "Chặn sửa dịch vụ không tồn tại",
+        ql_dv.sua_dich_vu(
+            "DV999",
+            "Dịch vụ mới",
+            200000
+        ),
+        False
+    )
+
+    # 17.4. Tao phieu dat co dich vu
+    phieu_dv = PhieuDatTour(
+        "PD_DV01",
+        ql_dv.lay_khach_hang_theo_ma("KH01"),
+        ql_dv.lay_tour_theo_ma("ND01"),
+        1,
+        [ql_dv.lay_dich_vu_theo_ma("DV01")]
+    )
+
+    kiem_tra(
+        "Tạo phiếu đặt có dịch vụ",
+        ql_dv.them_phieu_dat(phieu_dv)
+    )
+
+    kiem_tra(
+        "Chặn xóa dịch vụ có phiếu đặt",
+        ql_dv.xoa_dich_vu("DV01"),
+        False
+    )
+
+    # 17.5. Kiem tra gia phieu da xac nhan
+    kiem_tra(
+        "Xác nhận phiếu đặt",
+        ql_dv.xac_nhan_phieu_dat("PD_DV01")
+    )
+
+    tong_tien_cu = phieu_dv.tong_tien
+
+    kiem_tra(
+        "Sửa giá dịch vụ đã liên kết",
+        ql_dv.sua_dich_vu(
+            "DV01",
+            "Bảo hiểm du lịch",
+            250000
+        )
+    )
+
+    kiem_tra(
+        "Giữ nguyên tổng tiền đã chốt",
+        phieu_dv.tinh_tong_tien(),
+        tong_tien_cu
+    )
+
+    # 17.6. Gia lap loi luu khi sua va xoa
+    file_cu = ql_dv.file_path
+    du_lieu_truoc = doc_json(file_cu, {})
+
+    ql_dv.file_path = "data"
+
+    try:
+        kiem_tra(
+            "Phát hiện lỗi lưu khi sửa dịch vụ",
+            ql_dv.sua_dich_vu(
+                "DV03",
+                "Tên mới",
+                500000
+            ),
+            False
+        )
+
+        kiem_tra(
+            "Rollback thông tin dịch vụ",
+            dv.to_dict(),
+            {
+                "ma_dv": "DV03",
+                "ten_dv": "Ăn uống cao cấp",
+                "don_gia": 350000
+            }
+        )
+
+        kiem_tra(
+            "Phát hiện lỗi lưu khi xóa dịch vụ",
+            ql_dv.xoa_dich_vu("DV03"),
+            False
+        )
+
+        kiem_tra(
+            "Rollback dịch vụ đã xóa",
+            ql_dv.lay_dich_vu_theo_ma("DV03") is dv
+        )
+
+    finally:
+        ql_dv.file_path = file_cu
+
+    kiem_tra(
+        "Bảo toàn file dịch vụ khi lưu lỗi",
+        doc_json(file_cu, {}),
+        du_lieu_truoc
+    )
+
+    # 17.7. Xoa dich vu hop le
+    kiem_tra(
+        "Xóa dịch vụ không có liên kết",
+        ql_dv.xoa_dich_vu("DV03")
+    )
+
+    kiem_tra(
+        "Dịch vụ không còn trong danh sách",
+        ql_dv.lay_dich_vu_theo_ma("DV03"),
+        None
+    )
+
+    kiem_tra(
+        "Chặn xóa dịch vụ không tồn tại",
+        ql_dv.xoa_dich_vu("DV999"),
+        False
+    )
+
+    # 17.8. Doc lai du lieu
+    ql_dv_moi = QuanLyTour(file_cu)
+
+    kiem_tra(
+        "Dịch vụ đã xóa không còn trong JSON",
+        ql_dv_moi.lay_dich_vu_theo_ma("DV03"),
+        None
+    )
+
+    kiem_tra(
+        "Bảo toàn dịch vụ có phiếu đặt",
+        ql_dv_moi.lay_dich_vu_theo_ma(
+            "DV01"
+        ) is not None
+    )
+
+    kiem_tra(
+        "Khôi phục đúng tổng tiền đã chốt",
+        ql_dv_moi.tim_phieu_dat(
+            "PD_DV01"
+        ).tong_tien,
+        tong_tien_cu
+    )
+
+    tong_ket_nhom(ket_qua_nhom)
+
 
 
     # ==================================================
@@ -1716,7 +2716,7 @@ if __name__ == "__main__":
     # ==================================================
 
     print("\n========================================")
-    print("TỔNG KẾT 14 NHÓM KIỂM THỬ")
+    print("TỔNG KẾT 17 NHÓM KIỂM THỬ")
     print("========================================")
 
     tong_ket_nhom(ket_qua_test)
