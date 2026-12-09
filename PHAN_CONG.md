@@ -511,6 +511,271 @@ Ví dụ: Tour có 20 chỗ, đã đặt 15 chỗ thì tỷ lệ lấp đầy l�
   * Phối hợp với thành viên phụ trách tài khoản để mô tả chính xác cấu trúc `users.json`.
 
 
+---
+
+# BẢNG PHÂN CÔNG NHIỆM VỤ GIAI ĐOẠN 3
+
+* Học phần: Lập trình Python
+* Đề tài 19: Hệ thống quản lý tour và lịch trình du lịch
+* Giai đoạn thực hiện: Hoàn thiện giao diện Tkinter, tích hợp nghiệp vụ, kiểm thử, đóng gói và hoàn thiện báo cáo.
+* Thời gian: 09/12 – 18/12/2026.
+* Deadline bàn giao code cá nhân: **12h00 ngày 12/12/2026**.
+* Deadline hoàn thành toàn bộ ứng dụng: **21h00 ngày 13/12/2026 (Chủ nhật)**.
+* Deadline hoàn thành báo cáo và chuẩn bị in: **16h00 ngày 17/12/2026**.
+* Deadline nộp báo cáo: **18/12/2026**.
+
+Giữ nguyên nghiệp vụ giai đoạn 2, chỉ bổ sung khi cần để đáp ứng đề tài hoặc tích hợp. Giao diện chính thức bắt đầu từ đầu. Ưu tiên kiến thức đã học. Mỗi thành viên tự kết nối nghiệp vụ, kiểm thử và sửa lỗi phần mình; không chờ toàn bộ main.py mới làm giao diện. Khi tích hợp, dùng chung đối tượng quản lý và tài khoản, chỉ main.py tạo Tk và gọi mainloop. Tên file mới là quy ước dự kiến cần thống nhất trong ngày 09/12.
+
+---
+
+### 1. Bảng tổng hợp phân công nhiệm vụ và tỷ lệ đóng góp
+
+| STT | Họ và tên | File/module phụ trách | Nhiệm vụ chính | Tỷ lệ dự kiến |
+|:---:|:---|:---|:---|:---:|
+| 1 | Nguyễn Thị Phương Uyên | `tour.py`, `api_helper.py`, các giao diện tour, lịch trình, tìm kiếm, điểm đến | Tour, lịch trình, DateEntry, Canvas tuyến đường, API, Random, đóng gói | 25% |
+| 2 | Trương Lý Bảo Ngân | `customer.py`, `user.py`, các giao diện tài khoản, khách hàng, dịch vụ, `sample_data.py` | Đăng nhập, đăng ký, phân quyền, khách hàng, dịch vụ, dữ liệu mẫu | 25% |
+| 3 | Đỗ Yến Nhi | `booking.py`, các giao diện phiếu đặt, `tour_card.py`, `README.md`, `requirements.txt` | Đặt tour, Custom Widget, tổng hợp kiểm thử, hướng dẫn sử dụng, định dạng và in báo cáo | 25% |
+| 4 | Nguyễn Hữu Phương Uyên | `main.py`, `config.py`, `tour_manager.py`, `file_helper.py`, giao diện Admin/User, thống kê, xuất file | Khung chương trình, quản lý nghiệp vụ, thống kê, tích hợp, tổng hợp nội dung báo cáo | 25% |
+| | Tổng cộng | | | 100% |
+
+Tỷ lệ đóng góp trên là dự kiến, điều chỉnh theo kết quả thực tế.
+
+---
+
+### 2. Chi tiết phân công nhiệm vụ từng thành viên
+
+#### 1. Nguyễn Thị Phương Uyên
+
+* File phụ trách:
+  * `models/tour.py`, `utils/api_helper.py` (bổ sung khi cần).
+  * `views/tour_view.py`, `views/itinerary_view.py`, `views/search_view.py`, `views/tour_detail_view.py`, `views/destination_view.py` (tạo mới).
+  * Các file phục vụ đóng gói.
+
+##### Chi tiết nhiệm vụ lập trình
+
+###### a. Thống nhất nghiệp vụ và cách kết nối
+
+* Rà soát Tour, TourNoiDia, TourQuocTe và API; giữ nguyên công thức giá vé. Thống nhất định dạng ngày lưu JSON và cách gọi hàm quản lý với Nguyễn Hữu Phương Uyên.
+* Gửi Nhi quy ước truyền đối tượng Tour, mã tour, giá vé, số chỗ còn lại và thống nhất cách gọi TourCard. Không cần chờ giao diện hoàn thành.
+* Nhận quy chuẩn giao diện từ Nguyễn Hữu Phương Uyên lúc **12h ngày 09/12**, khung `main.py` và quy ước hàm lúc **22h ngày 09/12**. Trong khi chờ, rà soát `tour.py`, `api_helper.py` và phác thảo form.
+* Deadline: **22h ngày 09/12**.
+
+###### b. Giao diện quản lý tour – `views/tour_view.py`
+
+* Tạo form nhập mã, tên, điểm đến, loại tour, số ngày, ngày khởi hành, giá cơ bản, số chỗ tối đa, phụ thu hoặc phí visa; sử dụng Treeview và DateEntry.
+* Thực hiện thêm, sửa, xóa, xem danh sách, tìm kiếm, nhập lại; chọn dòng để điền form; kiểm tra đầu vào và dùng Messagebox.
+* Kết nối các hàm CRUD hiện có trong `tour_manager.py`, lưu JSON. Nếu chưa nhận main.py, chạy thử giao diện độc lập bằng manager hiện có.
+* Deadline thiết kế: **12h ngày 10/12**; kết nối nghiệp vụ: **22h ngày 10/12**.
+
+###### c. Giao diện lịch trình – `views/itinerary_view.py`
+
+* Chọn tour, nhập số thứ tự ngày, tiêu đề, hoạt động sáng/chiều/tối; hiển thị Treeview; thêm, sửa, xóa từng ngày và lưu JSON.
+* Cần Nguyễn Hữu Phương Uyên gửi `controllers/tour_manager.py` có hàm lưu lịch trình và hoàn tác trước **22h ngày 10/12**. Trong lúc chờ, thiết kế form và thử các phương thức lịch trình có sẵn trong `tour.py`.
+* Deadline: **12h ngày 11/12**.
+
+###### d. Tìm kiếm, chi tiết tour và Canvas tuyến đường
+
+* Viết `views/search_view.py`, `views/tour_detail_view.py`: lọc theo điểm đến, ngày (DateEntry), giá bằng hàm `tim_kiem()`; xem giá thực tế, số chỗ, lịch trình; nút đặt tour chuyển sang màn hình của Nhi.
+* Dùng Canvas minh họa các điểm/hoạt động theo thứ tự hành trình bằng hình và đường nối; không cần bản đồ trực tuyến.
+* Nhận `widgets/tour_card.py` từ Nhi trước **18h ngày 11/12**; phối hợp kết nối `views/booking_view.py` (Nhi hoàn thành trước **22h ngày 10/12**). Trong lúc chờ, viết bộ lọc, trang chi tiết và Canvas; dùng Label/Button tạm để hiển thị tour.
+* Deadline: **22h ngày 11/12**.
+
+###### e. API và Random – `views/destination_view.py`
+
+* Kết nối `api_helper.py`, tìm điểm đến theo từ khóa, hiển thị tên, địa chỉ, tọa độ, nguồn; thông báo lỗi mạng hoặc lỗi lưu. Đồng bộ danh sách điểm đến sau khi lưu thành công.
+* Dùng random gợi ý một điểm đến từ danh sách; xử lý danh sách rỗng.
+* Cần hàm làm mới điểm đến trong `tour_manager.py` từ Nguyễn Hữu Phương Uyên trước **22h ngày 10/12**. Trong lúc chờ, làm form API và Random bằng dữ liệu thử.
+* Deadline: **12h ngày 12/12**.
+
+###### f. Dữ liệu mẫu
+
+* Gửi Ngân danh sách tour nội địa, quốc tế, lịch trình và điểm đến, đúng cấu trúc JSON; thống nhất mã với Ngân và Nhi từ ngày 09/12. Không ghi đè JSON chung khi Ngân đang tổng hợp.
+* Deadline bàn giao: **18h ngày 11/12**.
+
+###### g. Đóng gói ứng dụng
+
+* Chuẩn bị công cụ đóng gói, thử với giao diện riêng, kiểm tra đường dẫn JSON và thư viện. Nhận `requirements.txt` sơ bộ từ Nhi trước **12h ngày 12/12**, bản chính thức trước **12h ngày 13/12**.
+* Cần Nguyễn Hữu Phương Uyên bàn giao mã nguồn tích hợp và Ngân bàn giao JSON mẫu; chỉ đóng gói chính thức sau khi có bản tích hợp lúc **12h ngày 13/12**. Trong lúc chờ, thử công cụ, kiểm tra tài nguyên và cấu hình đường dẫn.
+* Tạo file thực thi, phối hợp Nhi chạy trên máy khác, kiểm tra đăng nhập, đọc ghi JSON, API và xuất file. Báo lỗi cho đúng người phụ trách rồi đóng gói lại.
+* Deadline thử công cụ: **22h ngày 12/12**; bản đóng gói đầu: **15h ngày 13/12**; bản cuối: **21h ngày 13/12**.
+
+##### Nhiệm vụ kiểm thử
+
+* Kiểm thử CRUD tour, lịch trình, tìm kiếm, DateEntry, Treeview, Canvas, API, Random, chuyển sang đặt tour và khả năng lưu/đọc lại JSON. Ghi đầu vào, kết quả mong đợi, thực tế, Pass/Fail.
+* Bàn giao code và kết quả cá nhân cho Nhi: **12h ngày 12/12**. Phối hợp tích hợp và gửi kết quả kiểm thử ứng dụng: **16h ngày 13/12**; bổ sung kết quả đóng gói: **21h ngày 13/12**.
+
+
+---
+
+#### 2. Trương Lý Bảo Ngân
+
+* File phụ trách:
+  * `models/customer.py`, `models/user.py` (bổ sung khi cần).
+  * `views/auth_view.py`, `views/customer_view.py`, `views/service_view.py`, `views/profile_view.py` (tạo mới).
+  * `utils/sample_data.py`, `data/data.json`, `data/users.json` (dữ liệu mẫu).
+
+##### Chi tiết nhiệm vụ lập trình
+
+###### a. Thống nhất nghiệp vụ tài khoản, khách hàng và dịch vụ
+
+* Rà soát KhachHang, DichVu, TaiKhoan, QuanLyTaiKhoan; giữ cơ chế băm mật khẩu. Thống nhất liên kết mã khách hàng, xử lý lỗi lưu khi đăng ký và ràng buộc xóa với Nguyễn Hữu Phương Uyên.
+* Gửi Nhi quy ước lấy khách hàng hiện tại, danh sách dịch vụ và kiểm tra quyền phiếu đặt. Nhận quy chuẩn giao diện lúc **12h ngày 09/12**, khung main.py lúc **22h ngày 09/12** từ Nguyễn Hữu Phương Uyên. Trong lúc chờ, kiểm thử `customer.py`, `user.py`.
+* Deadline: **22h ngày 09/12**.
+
+###### b. Đăng nhập, đăng ký – `views/auth_view.py`
+
+* Form đăng nhập, đăng ký (họ tên, SĐT, email, tên đăng nhập, mật khẩu, xác nhận); hiện/ẩn mật khẩu, kiểm tra rỗng, Regex, trùng tài khoản, xác nhận mật khẩu. Có thể bổ sung Enter, nhập lại, ghi nhớ tên đăng nhập.
+* Kết nối QuanLyTaiKhoan và QuanLyTour; đăng ký User gắn khách hàng tương ứng, xử lý lỗi lưu hai file, không cho tự đăng ký Admin. Trả tài khoản/quyền cho main.py để điều hướng.
+* Trong lúc chờ khung main.py hoặc hàm hỗ trợ đăng ký, làm form và thử đăng nhập/đăng ký với dữ liệu riêng; thống nhất cách gọi hàm với Nguyễn Hữu Phương Uyên từ ngày 09/12. Bàn giao `auth_view.py` cho bạn ấy ngay khi hoàn thành.
+* Deadline thiết kế: **12h ngày 10/12**; kết nối và bàn giao: **22h ngày 10/12**.
+
+###### c. Quản lý khách hàng – `views/customer_view.py`
+
+* Form theo thuộc tính KhachHang, Treeview, thêm, sửa, xóa, xem, tìm kiếm, nhập lại; kiểm tra email/SĐT bằng Regex. Không xóa khách hàng còn tài khoản hoặc phiếu đặt liên quan.
+* Cần Nguyễn Hữu Phương Uyên gửi `controllers/tour_manager.py` có hàm sửa/xóa khách hàng trước **22h ngày 10/12**. Trong lúc chờ, viết form, bảng, kết nối thêm/tìm khách hàng đã có.
+* Deadline: **12h ngày 11/12**.
+
+###### d. Quản lý dịch vụ – `views/service_view.py`
+
+* Form mã, tên, đơn giá và thuộc tính hiện có; Treeview, thêm, sửa, xóa, xem, nhập lại; kiểm tra dữ liệu và ràng buộc phiếu đặt.
+* Cần hàm sửa/xóa dịch vụ trong `tour_manager.py` từ Nguyễn Hữu Phương Uyên trước **22h ngày 10/12**. Trong lúc chờ, làm bảng và chức năng thêm/hiển thị; Nhi lấy danh sách từ manager dùng chung.
+* Deadline: **22h ngày 11/12**.
+
+###### e. Thông tin cá nhân, đổi mật khẩu và phân quyền
+
+* Viết `views/profile_view.py`: hiển thị tài khoản, thông tin khách hàng tương ứng; đổi mật khẩu với kiểm tra mật khẩu hiện tại và xác nhận mới, lưu an toàn.
+* Phối hợp Nguyễn Hữu Phương Uyên kết nối quyền Admin/User trong main.py; phối hợp Nhi kiểm tra quyền xem/hủy phiếu. Kiểm tra quyền trước thao tác nghiệp vụ, không chỉ ẩn nút; đăng xuất xóa phiên hiện tại.
+* Trong lúc chờ các màn hình hoàn chỉnh, thử `profile_view.py` và các hàm kiểm tra quyền trong `user.py` bằng tài khoản thử.
+* Deadline profile và kiểm thử quyền: **12h ngày 12/12**; tích hợp quyền: **22h ngày 12/12**.
+
+###### f. Tạo và tổng hợp dữ liệu mẫu
+
+* Viết `utils/sample_data.py` để tạo lại dữ liệu; chuẩn bị Admin/User, khách hàng, dịch vụ; mật khẩu được băm theo code hiện có.
+* Nhận dữ liệu tour, lịch trình, điểm đến từ Nguyễn Thị Phương Uyên và phiếu đặt từ Nhi trước **18h ngày 11/12**. Trong lúc chờ, tạo tài khoản, khách hàng, dịch vụ và thống nhất mã liên kết.
+* Tổng hợp `data.json`, `users.json`; đảm bảo mã liên kết đúng, số chỗ đã đặt khớp phiếu xác nhận, có phiếu chờ xác nhận/đã xác nhận/đã hủy. Gửi cả nhóm bộ dữ liệu và thông tin tài khoản demo.
+* Deadline: **12h ngày 12/12**.
+
+##### Nhiệm vụ kiểm thử
+
+* Kiểm thử đăng ký, đăng nhập đúng/sai, đổi mật khẩu, đăng xuất, liên kết khách hàng, lỗi lưu, Regex, CRUD khách hàng/dịch vụ, phân quyền, dữ liệu mẫu và đọc lại JSON.
+* Gửi code và kết quả cá nhân cho nhóm trưởng/Nhi trước **12h ngày 12/12**. Sửa lỗi tích hợp trước **12h ngày 13/12**, gửi kết quả tích hợp cho Nhi trước **16h ngày 13/12**; kiểm tra lại bản cuối trước **21h ngày 13/12**.
+* 
+
+#### 3. Đỗ Yến Nhi
+
+* File phụ trách:
+  * `models/booking.py` (bổ sung khi cần).
+  * `views/booking_view.py`, `views/booking_history_view.py`, `views/booking_manager_view.py` (tạo mới).
+  * `widgets/tour_card.py` (tạo mới).
+  * `README.md`, `requirements.txt`.
+
+##### Chi tiết nhiệm vụ lập trình
+
+###### a. Thống nhất nghiệp vụ đặt tour
+
+* Rà soát PhieuDatTour, LichTrinhNgay, tính tiền, số chỗ, xác nhận/hủy; không đổi công thức tính tiền hiện tại.
+* Nhận quy ước Tour và TourCard từ Nguyễn Thị Phương Uyên, khách hàng hiện tại, dịch vụ và quyền từ Ngân trước **22h ngày 09/12**. Nhận quy chuẩn giao diện lúc **12h ngày 09/12**, khung main.py lúc **22h ngày 09/12** từ Nguyễn Hữu Phương Uyên.
+* Trong lúc chờ, kiểm thử `booking.py` và các hàm đặt tour trong `tour_manager.py` hiện có bằng đối tượng mẫu.
+* Deadline: **22h ngày 09/12**.
+
+###### b. Giao diện đặt tour – `views/booking_view.py`
+
+* Hiển thị tour, giá vé, số chỗ, số lượng vé, danh sách dịch vụ lựa chọn và tổng tiền; kiểm tra dữ liệu, tạo phiếu chờ xác nhận và lưu JSON qua QuanLyTour.
+* Không cần chờ giao diện tìm kiếm hoặc đăng nhập hoàn chỉnh: dùng Tour, KhachHang, DichVu mẫu để thử. Kết nối đối tượng được truyền theo quy ước ở mục a; gửi cách gọi màn hình cho Nguyễn Thị Phương Uyên.
+* Deadline thiết kế: **12h ngày 10/12**; kết nối nghiệp vụ: **22h ngày 10/12**.
+
+###### c. Lịch sử đặt tour – `views/booking_history_view.py`
+
+* Hiển thị bằng Treeview các phiếu thuộc khách hàng đang đăng nhập, tổng tiền, số vé, trạng thái; xem chi tiết, hủy phiếu theo nghiệp vụ và quyền hiện có.
+* Cần Ngân cung cấp cách lấy tài khoản và kiểm tra quyền trong `user.py` từ ngày 09/12; nếu chưa có auth_view.py, kiểm thử bằng hai tài khoản mẫu để đảm bảo không xem/hủy phiếu người khác.
+* Deadline: **12h ngày 11/12**.
+
+###### d. Custom Widget – `widgets/tour_card.py`
+
+* Viết lớp TourCard kế thừa `tk.Frame`, hiển thị tên tour, điểm đến, giá, số chỗ, nút xem chi tiết; nhận đối tượng Tour và hàm xử lý từ giao diện gọi widget.
+* Thống nhất cách sử dụng với Nguyễn Thị Phương Uyên từ ngày 09/12; thử widget độc lập, không chờ trang tìm kiếm hoàn thành.
+* Deadline bàn giao cho Nguyễn Thị Phương Uyên: **18h ngày 11/12**.
+
+###### e. Quản lý phiếu đặt Admin – `views/booking_manager_view.py`
+
+* Treeview danh sách phiếu, xem chi tiết, lọc trạng thái, xác nhận và hủy phiếu; kiểm tra quyền và số chỗ, cập nhật bảng và số liệu liên quan sau thao tác.
+* Sử dụng các hàm xác nhận/hủy có sẵn trong `tour_manager.py`; trong lúc chờ main.py và tài khoản Admin thật, thử bằng dữ liệu riêng, không sửa JSON chung.
+* Deadline: **22h ngày 11/12**.
+
+###### f. Cung cấp dữ liệu phiếu đặt mẫu
+
+* Thống nhất mã tour, khách hàng, dịch vụ với Uyên và Ngân từ ngày 09/12; gửi phiếu ở các trạng thái và thông tin liên kết cho Ngân tổng hợp. Trong lúc chờ danh sách mẫu cuối, chuẩn bị kịch bản đặt/xác nhận/hủy và dữ liệu tạm.
+* Deadline bàn giao: **18h ngày 11/12**. Nhận bộ JSON mẫu hoàn chỉnh của Ngân lúc **12h ngày 12/12** để kiểm thử tích hợp.
+
+###### g. README, requirements và kiểm thử toàn hệ thống
+
+* Thu danh sách thư viện thực tế từ cả nhóm, viết `requirements.txt` sơ bộ gửi Uyên đóng gói trước **12h ngày 12/12**. Viết README hướng dẫn cài đặt, chạy main.py, tài khoản demo, chức năng, tạo lại dữ liệu; cập nhật hướng dẫn chạy bản đóng gói khi có kết quả.
+* Nhận kết quả kiểm thử cá nhân của cả nhóm trước **12h ngày 12/12**, kết quả tích hợp trước **16h ngày 13/12**. Trong lúc chờ, chuẩn bị bảng test (đầu vào, mong đợi, thực tế, trạng thái) và các luồng Admin/User; không đánh dấu đạt khi chưa thử.
+* Nhận bản đóng gói đầu từ Nguyễn Thị Phương Uyên lúc **15h ngày 13/12**, phối hợp chạy trên máy khác và cập nhật lỗi/kết quả.
+* Deadline README và requirements chính thức phục vụ đóng gói: **12h ngày 13/12**; tổng hợp test: **18h ngày 13/12**; cập nhật kết quả cuối và hướng dẫn file thực thi: **21h ngày 13/12**.
+
+##### Nhiệm vụ kiểm thử
+
+* Kiểm thử tạo phiếu, tổng tiền, số lượng vé, dịch vụ, đủ/thiếu chỗ, xác nhận lại, hủy phiếu, quyền xem/hủy, lưu và khôi phục JSON, Custom Widget.
+* Bàn giao code cá nhân đã thử trước **12h ngày 12/12**; phối hợp tích hợp tối 12/12 và sửa lỗi trước **12h ngày 13/12**. Tổng hợp kiểm thử của cả nhóm theo mục g.
+
+
+---
+
+#### 4. Nguyễn Hữu Phương Uyên
+
+* File phụ trách:
+  * `main.py` (tạo mới), `config.py`, `controllers/tour_manager.py`, `utils/file_helper.py` (bổ sung khi cần).
+  * `views/admin_view.py`, `views/user_view.py`, `views/statistics_view.py`, `views/report_view.py` (tạo mới).
+
+##### Chi tiết nhiệm vụ lập trình
+
+###### a. Quy chuẩn giao diện và khung chương trình
+
+* Chốt thư mục, màu, font, bố cục, cách viết lớp giao diện, cách truyền manager/tài khoản và chuyển màn hình; gửi cả nhóm trước **12h ngày 09/12**.
+* Viết khung `main.py`, Admin/User và điều hướng, dùng chung QuanLyTour và QuanLyTaiKhoan. Chốt tên hàm, tham số, kết quả trả về với Uyên, Ngân, Nhi; gửi khung để mọi người tích hợp.
+* Chưa cần đợi các giao diện khác: dùng màn hình tạm hoặc hàm chuyển trang giả lập.
+* Deadline khung và quy ước hàm: **22h ngày 09/12**.
+
+###### b. Bổ sung nghiệp vụ quản lý – `controllers/tour_manager.py`
+
+* Bổ sung sửa/xóa khách hàng, dịch vụ, kiểm tra ràng buộc với phiếu đặt và tài khoản; thống nhất cơ chế đăng ký liên kết khách hàng với Ngân.
+* Bổ sung quản lý lưu lịch trình, hoàn tác khi lưu thất bại, chuẩn hóa ngày tìm kiếm và làm mới điểm đến sau API. Giữ nguyên các chức năng đã hoạt động tốt.
+* Nhận yêu cầu tham số và ràng buộc từ Ngân, Uyên trước **22h ngày 09/12**. Trong lúc chờ, làm khung main.py và kiểm thử manager hiện tại. Bàn giao bản manager cập nhật cho hai bạn trước **22h ngày 10/12**; nếu cần hàm cho đăng ký, thống nhất và bàn giao sớm để Ngân kịp kết nối.
+* Deadline: **22h ngày 10/12**.
+
+###### c. Tổng quan Admin và khung User
+
+* Viết `views/admin_view.py`, `views/user_view.py`: menu theo quyền, vùng nội dung, đăng xuất; tổng quan hiển thị số tour, khách hàng, phiếu đặt, doanh thu. Khung User chứa vùng hiển thị tìm kiếm/chi tiết tour của Uyên.
+* Nhận `views/auth_view.py` từ Ngân trước **22h ngày 10/12** để kết nối đăng nhập. Trong lúc chờ, xây dựng menu, tổng quan, thử với tài khoản và dữ liệu riêng.
+* Deadline: **12h ngày 11/12**.
+
+###### d. Thống kê – `views/statistics_view.py`
+
+* Gọi các phương thức thống kê doanh thu, tỷ lệ lấp đầy đã có trong manager; vẽ biểu đồ Canvas, làm mới số liệu sau thao tác đặt/xác nhận/hủy. Xử lý dữ liệu rỗng.
+* Có thể hoàn thành bằng dữ liệu kiểm thử hiện tại, không cần chờ giao diện đặt tour của Nhi.
+* Deadline: **22h ngày 11/12**.
+
+###### e. Xuất báo cáo – `views/report_view.py`
+
+* Kết nối các hàm CSV, TXT trong `file_helper.py`; cho chọn nơi lưu và tour cần xuất lịch trình, thông báo kết quả/lỗi. Kiểm tra tiếng Việt và số liệu xuất.
+* Sử dụng dữ liệu thử trong lúc chờ JSON mẫu của Ngân; không cần chờ các màn hình khác.
+* Deadline: **12h ngày 12/12**.
+
+###### f. Tích hợp chương trình
+
+* Nhận dần các file đã hoàn thành; kết nối auth của Ngân trước, sau đó các màn hình tour, lịch trình, tìm kiếm, điểm đến của Uyên; khách hàng, dịch vụ, profile của Ngân; đặt tour, lịch sử, quản lý phiếu và widget của Nhi.
+* Cần cả ba thành viên bàn giao code cá nhân đã kiểm thử và Ngân gửi `data.json`, `users.json` mẫu trước **12h ngày 12/12**. Trong lúc chờ, hoàn thiện thống kê, xuất file, menu và các phần đã nhận.
+* Kết nối tất cả màn hình vào main.py, dùng chung manager, kiểm tra phân quyền, làm mới dữ liệu, xử lý ngoại lệ lúc khởi động; mỗi thành viên tự sửa lỗi module mình.
+* Deadline tích hợp lần đầu: **22h ngày 12/12**; bàn giao bản ổn định cho Nguyễn Thị Phương Uyên đóng gói: **12h ngày 13/12**.
+* Chốt phiên bản cuối trên GitHub sau khi nhận xác nhận sửa lỗi và kết quả đóng gói; thông báo mọi thay đổi để đóng gói lại đúng phiên bản.
+* Deadline: **21h ngày 13/12**.
+
+##### Nhiệm vụ kiểm thử
+
+* Kiểm thử các hàm mới, ràng buộc xóa, lưu/hoàn tác JSON, chuẩn hóa ngày; tổng quan, thống kê Canvas, CSV/TXT, khởi động, điều hướng Admin/User, phân quyền và đồng bộ giữa màn hình.
+* Gửi kết quả cá nhân cho Nhi trước **12h ngày 12/12**, kết quả tích hợp trước **16h ngày 13/12**. Phối hợp các thành viên xử lý lỗi, không sửa thay toàn bộ module của người khác.
+
 
 
 
