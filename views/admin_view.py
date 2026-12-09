@@ -6,6 +6,8 @@ Created on Wed Dec  9 14:59:59 2026
 """
 
 import tkinter as tk
+from views.statistics_view import GiaoDienThongKe
+from views.report_view import GiaoDienBaoCao
 
 
 class GiaoDienAdmin(tk.Frame):
@@ -138,9 +140,21 @@ class GiaoDienAdmin(tk.Frame):
 
         self.lbl_tieu_de.pack(side="left", padx=20)
 
+        # Lay ten tai khoan dang nhap
+        ho_ten = "Admin"
+
+        if self.quan_ly_tai_khoan is not None:
+
+            tai_khoan = (
+                self.quan_ly_tai_khoan.tai_khoan_hien_tai
+            )
+
+            if tai_khoan is not None:
+                ho_ten = tai_khoan.ho_ten
+
         tk.Label(
             frame_tieu_de,
-            text="Xin chào, Admin",
+            text=f"Xin chào, {ho_ten}",
             font=("Arial", 11, "bold"),
             bg="white",
             fg="#12465B"
@@ -198,9 +212,195 @@ class GiaoDienAdmin(tk.Frame):
             fg="#64748B"
         ).pack(pady=10)
 
+    # Tao o hien thi so lieu tong quan
+    def tao_o_tong_quan(self, parent, tieu_de, gia_tri,
+                        hang, cot):
+
+        frame = tk.Frame(
+            parent,
+            bg="white",
+            highlightbackground="#E2E8F0",
+            highlightthickness=1
+        )
+
+        frame.grid(
+            row=hang,
+            column=cot,
+            sticky="nsew",
+            padx=8,
+            pady=8
+        )
+
+        tk.Label(
+            frame,
+            text=tieu_de,
+            font=("Arial", 12),
+            bg="white",
+            fg="#334155"
+        ).pack(anchor="w", padx=20, pady=(20, 5))
+
+        tk.Label(
+            frame,
+            text=gia_tri,
+            font=("Arial", 26, "bold"),
+            bg="white",
+            fg="#12465B"
+        ).pack(anchor="w", padx=20, pady=(5, 20))
+
     # Cac ham mo giao dien chuc nang
+    # Hien thi tong quan he thong
     def mo_tong_quan(self):
-        self.hien_thi_tam("Tổng quan")
+    
+        self.xoa_noi_dung()
+        self.lbl_tieu_de.config(text="TỔNG QUAN")
+    
+        frame = tk.Frame(
+            self.frame_noi_dung,
+            bg="#F1F5F9"
+        )
+    
+        frame.pack(fill="both", expand=True)
+        self.giao_dien_con = frame
+    
+        tk.Label(
+            frame,
+            text="Tổng quan hệ thống",
+            font=("Arial", 22, "bold"),
+            bg="#F1F5F9",
+            fg="#12465B"
+        ).pack(anchor="w", padx=8, pady=(10, 5))
+    
+        tk.Label(
+            frame,
+            text="Thông tin hoạt động quản lý tour du lịch",
+            font=("Arial", 12),
+            bg="#F1F5F9",
+            fg="#64748B"
+        ).pack(anchor="w", padx=8, pady=(0, 15))
+    
+        # Lay so lieu tu manager
+        tong_tour = 0
+        tong_khach_hang = 0
+        tong_phieu_dat = 0
+        doanh_thu = 0
+    
+        if self.quan_ly_tour is not None:
+    
+            tong_tour = len(
+                self.quan_ly_tour.ds_tour
+            )
+    
+            tong_khach_hang = len(
+                self.quan_ly_tour.ds_khach_hang
+            )
+    
+            tong_phieu_dat = len(
+                self.quan_ly_tour.ds_phieu_dat
+            )
+    
+            doanh_thu = (
+                self.quan_ly_tour.thong_ke_doanh_thu()
+            )
+    
+        # Dinh dang doanh thu
+        doanh_thu_hien_thi = (
+            f"{doanh_thu:,.0f}".replace(",", ".") + " đ"
+        )
+    
+        # Khung chua bon o tong quan
+        khung_so_lieu = tk.Frame(
+            frame,
+            bg="#F1F5F9"
+        )
+    
+        khung_so_lieu.pack(fill="x")
+    
+        khung_so_lieu.columnconfigure(0, weight=1)
+        khung_so_lieu.columnconfigure(1, weight=1)
+    
+        self.tao_o_tong_quan(
+            khung_so_lieu,
+            "Tổng số tour",
+            str(tong_tour),
+            0, 0
+        )
+    
+        self.tao_o_tong_quan(
+            khung_so_lieu,
+            "Khách hàng",
+            str(tong_khach_hang),
+            0, 1
+        )
+    
+        self.tao_o_tong_quan(
+            khung_so_lieu,
+            "Phiếu đặt tour",
+            str(tong_phieu_dat),
+            1, 0
+        )
+    
+        self.tao_o_tong_quan(
+            khung_so_lieu,
+            "Doanh thu",
+            doanh_thu_hien_thi,
+            1, 1
+        )
+    
+        # Khung truy cap nhanh
+        khung_truy_cap = tk.Frame(
+            frame,
+            bg="white"
+        )
+    
+        khung_truy_cap.pack(
+            fill="x",
+            padx=8,
+            pady=15
+        )
+    
+        tk.Label(
+            khung_truy_cap,
+            text="Truy cập nhanh",
+            font=("Arial", 15, "bold"),
+            bg="white",
+            fg="#12465B"
+        ).pack(anchor="w", padx=15, pady=15)
+    
+        khung_nut = tk.Frame(
+            khung_truy_cap,
+            bg="white"
+        )
+    
+        khung_nut.pack(
+            fill="x",
+            padx=10,
+            pady=(0, 15)
+        )
+    
+        ds_chuc_nang = [
+            ("Quản lý tour", self.mo_quan_ly_tour),
+            ("Quản lý phiếu đặt", self.mo_phieu_dat),
+            ("Thống kê", self.mo_thong_ke),
+            ("Xuất báo cáo", self.mo_bao_cao)
+        ]
+    
+        for ten, ham_xu_ly in ds_chuc_nang:
+    
+            tk.Button(
+                khung_nut,
+                text=ten,
+                font=("Arial", 11),
+                bg="#29667B",
+                fg="white",
+                relief="flat",
+                height=2,
+                command=ham_xu_ly
+            ).pack(
+                side="left",
+                fill="x",
+                expand=True,
+                padx=5
+            )
 
     def mo_quan_ly_tour(self):
         self.hien_thi_tam("Quản lý tour")
@@ -220,11 +420,49 @@ class GiaoDienAdmin(tk.Frame):
     def mo_diem_den(self):
         self.hien_thi_tam("Tra cứu điểm đến")
 
+    # Mo giao dien thong ke
     def mo_thong_ke(self):
-        self.hien_thi_tam("Thống kê")
 
+        if self.quan_ly_tour is None:
+            self.hien_thi_tam("Thống kê")
+            return
+
+        self.xoa_noi_dung()
+
+        self.lbl_tieu_de.config(text="THỐNG KÊ")
+
+        self.giao_dien_con = GiaoDienThongKe(
+            self.frame_noi_dung,
+            self.quan_ly_tour
+        )
+
+        self.giao_dien_con.pack(
+            fill="both",
+            expand=True
+        )
+
+    # Mo giao dien xuat bao cao
     def mo_bao_cao(self):
-        self.hien_thi_tam("Xuất báo cáo")
+
+        if self.quan_ly_tour is None:
+            self.hien_thi_tam("Xuất báo cáo")
+            return
+
+        self.xoa_noi_dung()
+
+        self.lbl_tieu_de.config(
+            text="XUẤT BÁO CÁO"
+        )
+
+        self.giao_dien_con = GiaoDienBaoCao(
+            self.frame_noi_dung,
+            self.quan_ly_tour
+        )
+
+        self.giao_dien_con.pack(
+            fill="both",
+            expand=True
+        )
 
     def mo_tai_khoan(self):
         self.hien_thi_tam("Tài khoản")

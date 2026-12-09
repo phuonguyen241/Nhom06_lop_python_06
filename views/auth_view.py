@@ -148,15 +148,6 @@ class GiaoDienTaiKhoan(tk.Frame):
             justify="center"
         )
 
-        # Thong tin nhom
-        self.canvas_trai.create_text(
-            rong / 2,
-            cao * 0.90,
-            text="NHÓM 06 - ĐỀ TÀI 19",
-            fill="white",
-            font=("Arial", 12),
-            justify="center"
-        )
     def hien_thi_dang_nhap(self):
 
         # Xoa noi dung cu trong khung phai

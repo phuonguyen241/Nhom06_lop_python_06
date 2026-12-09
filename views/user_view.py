@@ -170,9 +170,21 @@ class GiaoDienUser(tk.Frame):
 
         self.lbl_tieu_de.pack(side="left")
 
+        # Lay ten tai khoan dang nhap
+        ho_ten = "User"
+
+        if self.quan_ly_tai_khoan is not None:
+
+            tai_khoan = (
+                self.quan_ly_tai_khoan.tai_khoan_hien_tai
+            )
+
+            if tai_khoan is not None:
+                ho_ten = tai_khoan.ho_ten
+
         tk.Label(
             frame_tieu_de,
-            text="Xin chào, User",
+            text=f"Xin chào, {ho_ten}",
             font=("Arial", 11),
             bg="#F1F5F9",
             fg="#12465B"
