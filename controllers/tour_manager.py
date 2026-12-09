@@ -169,6 +169,27 @@ class QuanLyTour:
         except Exception as e:
             print("Lỗi khi lưu dữ liệu:", e)
             return False
+        
+    # Chuẩn hóa ngày về YYYY-MM-DD
+    def chuan_hoa_ngay(self, ngay):
+        if type(ngay) != str:
+            raise ValueError("Ngày phải là chuỗi!")
+
+        ngay = ngay.strip()
+
+        try:
+            return datetime.strptime(
+                ngay, "%Y-%m-%d"
+            ).strftime("%Y-%m-%d")
+
+        except ValueError:
+            try:
+                return datetime.strptime(
+                    ngay, "%d/%m/%Y"
+                ).strftime("%Y-%m-%d")
+
+            except ValueError:
+                raise ValueError("Ngày không hợp lệ!")
 
     # Thêm tour
     def them_tour(self, tour):
@@ -177,13 +198,26 @@ class QuanLyTour:
                 print("Mã tour đã tồn tại!")
                 return False
 
+        ngay_cu = tour.ngay_khoi_hanh
+
+        try:
+            tour.ngay_khoi_hanh = self.chuan_hoa_ngay(
+                tour.ngay_khoi_hanh
+            )
+
+        except ValueError as e:
+            print(e)
+            return False
+
         self.ds_tour.append(tour)
 
         if self.luu_du_lieu():
             return True
-        else:
-            self.ds_tour.remove(tour)
-            return False
+
+        self.ds_tour.remove(tour)
+        tour.ngay_khoi_hanh = ngay_cu
+
+        return False
 
     # Xóa tour
     def xoa_tour(self, ma_tour):
@@ -292,20 +326,42 @@ class QuanLyTour:
                     print("Giá cơ bản phải lớn hơn 0!")
                     return False
                 
-                # Kiểm tra ngày khởi hành
-                if type(ngay_khoi_hanh_moi) != str:
-                    print("Ngày khởi hành phải là chuỗi!")
+                # Kiểm tra và chuẩn hóa ngày khởi hành
+                try:
+                    ngay_khoi_hanh_moi = self.chuan_hoa_ngay(
+                        ngay_khoi_hanh_moi
+                    )
+                
+                except ValueError as e:
+                    print(e)
                     return False
                 
-                try:
-                    datetime.strptime(ngay_khoi_hanh_moi, "%Y-%m-%d")
+                # Kiểm tra phụ thu tour nội địa
+                if isinstance(tour, TourNoiDia):
+                    phu_thu_moi = thong_tin_moi.get(
+                        "phu_thu", tour.phu_thu
+                    )
                 
-                except ValueError:
-                    try:
-                        datetime.strptime(ngay_khoi_hanh_moi, "%d/%m/%Y")
+                    if type(phu_thu_moi) not in (int, float):
+                        print("Phụ thu phải là số!")
+                        return False
                 
-                    except ValueError:
-                        print("Ngày khởi hành không hợp lệ!")
+                    if phu_thu_moi < 0:
+                        print("Phụ thu không được âm!")
+                        return False
+                
+                # Kiểm tra phí visa tour quốc tế
+                elif isinstance(tour, TourQuocTe):
+                    phi_visa_moi = thong_tin_moi.get(
+                        "phi_visa", tour.phi_visa
+                    )
+                
+                    if type(phi_visa_moi) not in (int, float):
+                        print("Phí visa phải là số!")
+                        return False
+                
+                    if phi_visa_moi < 0:
+                        print("Phí visa không được âm!")
                         return False
 
                 try:
@@ -315,6 +371,11 @@ class QuanLyTour:
                     tour.ngay_khoi_hanh = ngay_khoi_hanh_moi
                     tour.gia_co_ban = gia_moi
                     tour.so_cho_toi_da = so_cho_moi
+                    if isinstance(tour, TourNoiDia):
+                        tour.phu_thu = phu_thu_moi
+                    
+                    elif isinstance(tour, TourQuocTe):
+                        tour.phi_visa = phi_visa_moi
 
                     if self.luu_du_lieu():
                         return True
@@ -328,21 +389,140 @@ class QuanLyTour:
                 tour.ngay_khoi_hanh = thong_tin_cu["ngay_khoi_hanh"]
                 tour.gia_co_ban = thong_tin_cu["gia_co_ban"]
                 tour.so_cho_toi_da = thong_tin_cu["so_cho_toi_da"]
+                if isinstance(tour, TourNoiDia):
+                    tour.phu_thu = thong_tin_cu["phu_thu"]
+                
+                elif isinstance(tour, TourQuocTe):
+                    tour.phi_visa = thong_tin_cu["phi_visa"]
 
                 return False
 
         print(f"Lỗi: Không tìm thấy tour có mã '{ma_tour}' để cập nhật!")
         return False
 
+    # Thêm lịch trình cho tour
+    def them_lich_trinh(self, ma_tour, lich_trinh):
+        tour = self.lay_tour_theo_ma(ma_tour)
+
+        if tour is None:
+            print("Tour không tồn tại!")
+            return False
+
+        ds_cu = tour.ds_lich_trinh.copy()
+
+        try:
+            tour.them_lich_trinh(lich_trinh)
+
+            if self.luu_du_lieu():
+                return True
+
+        except Exception as e:
+            print("Lỗi khi thêm lịch trình:", e)
+
+        tour.ds_lich_trinh = ds_cu
+        return False
+    
+    # Sửa lịch trình của tour
+    def sua_lich_trinh(self, ma_tour, thu_tu_ngay,
+                      tieu_de=None, buoi_sang=None,
+                      buoi_chieu=None, buoi_toi=None):
+    
+        tour = self.lay_tour_theo_ma(ma_tour)
+    
+        if tour is None:
+            print("Tour không tồn tại!")
+            return False
+    
+        lich_trinh_cu = None
+    
+        for lt in tour.ds_lich_trinh:
+            if lt.thu_tu_ngay == thu_tu_ngay:
+                lich_trinh_cu = lt.to_dict()
+                break
+    
+        if lich_trinh_cu is None:
+            print("Lịch trình không tồn tại!")
+            return False
+    
+        try:
+            ket_qua = tour.sua_lich_trinh(
+                thu_tu_ngay,
+                tieu_de=tieu_de,
+                buoi_sang=buoi_sang,
+                buoi_chieu=buoi_chieu,
+                buoi_toi=buoi_toi
+            )
+    
+            if ket_qua and self.luu_du_lieu():
+                return True
+    
+        except Exception as e:
+            print("Lỗi khi sửa lịch trình:", e)
+    
+        for lt in tour.ds_lich_trinh:
+            if lt.thu_tu_ngay == thu_tu_ngay:
+                lt.tieu_de = lich_trinh_cu["tieu_de"]
+                lt.buoi_sang = lich_trinh_cu["buoi_sang"]
+                lt.buoi_chieu = lich_trinh_cu["buoi_chieu"]
+                lt.buoi_toi = lich_trinh_cu["buoi_toi"]
+                break
+    
+        return False
+    
+    # Xóa lịch trình của tour
+    def xoa_lich_trinh(self, ma_tour, thu_tu_ngay):
+        tour = self.lay_tour_theo_ma(ma_tour)
+    
+        if tour is None:
+            print("Tour không tồn tại!")
+            return False
+    
+        ds_cu = tour.ds_lich_trinh.copy()
+    
+        try:
+            ket_qua = tour.xoa_lich_trinh(thu_tu_ngay)
+    
+            if ket_qua and self.luu_du_lieu():
+                return True
+    
+        except Exception as e:
+            print("Lỗi khi xóa lịch trình:", e)
+    
+        tour.ds_lich_trinh = ds_cu
+        return False
+    
+    # Lấy danh sách lịch trình của tour
+    def lay_lich_trinh(self, ma_tour):
+        tour = self.lay_tour_theo_ma(ma_tour)
+    
+        if tour is None:
+            return []
+    
+        return tour.lay_lich_trinh()
+
     # Tìm kiếm tour
-    def tim_kiem(self, diem_den=None, gia_toi_da=None, ngay_khoi_hanh=None):
+    def tim_kiem(self, diem_den=None, gia_toi_da=None,
+                 ngay_khoi_hanh=None):
+
         ket_qua = []
+
+        if ngay_khoi_hanh:
+            try:
+                ngay_khoi_hanh = self.chuan_hoa_ngay(
+                    ngay_khoi_hanh
+                )
+
+            except ValueError as e:
+                print(e)
+                return []
 
         for tour in self.ds_tour:
 
             thoa_diem_den = True
             if diem_den:
-                thoa_diem_den = diem_den.lower() in tour.diem_den.lower()
+                thoa_diem_den = (
+                    diem_den.lower() in tour.diem_den.lower()
+                )
 
             thoa_gia = True
             if gia_toi_da is not None:
@@ -350,7 +530,15 @@ class QuanLyTour:
 
             thoa_ngay = True
             if ngay_khoi_hanh:
-                thoa_ngay = tour.ngay_khoi_hanh == ngay_khoi_hanh
+                try:
+                    ngay_tour = self.chuan_hoa_ngay(
+                        tour.ngay_khoi_hanh
+                    )
+
+                    thoa_ngay = ngay_tour == ngay_khoi_hanh
+
+                except ValueError:
+                    thoa_ngay = False
 
             if thoa_diem_den and thoa_gia and thoa_ngay:
                 ket_qua.append(tour)
@@ -810,6 +998,29 @@ class QuanLyTour:
     # Lấy danh sách điểm đến
     def lay_ds_diem_den(self):
         return self.ds_diem_den
+    
+    # Làm mới danh sách điểm đến sau API
+    def lam_moi_diem_den(self):
+        try:
+            du_lieu = doc_json(self.file_path, {})
+    
+            if "destinations" not in du_lieu:
+                print("Không tìm thấy dữ liệu điểm đến!")
+                return False
+    
+            ds_moi = du_lieu["destinations"]
+    
+            if type(ds_moi) != list:
+                print("Dữ liệu điểm đến không hợp lệ!")
+                return False
+    
+            self.ds_diem_den = ds_moi
+    
+            return True
+    
+        except Exception as e:
+            print("Lỗi khi làm mới điểm đến:", e)
+            return False
 
 if __name__ == "__main__":
     ket_qua_test = []
@@ -2709,14 +2920,331 @@ if __name__ == "__main__":
 
     tong_ket_nhom(ket_qua_nhom)
 
+    # ==================================================
+    # 18. KIỂM THỬ NGHIỆP VỤ BỔ SUNG GIAI ĐOẠN 3
+    # ==================================================
 
+    print("\n=== 18. KIỂM THỬ NGHIỆP VỤ GIAI ĐOẠN 3 ===")
+    ket_qua_nhom = []
+
+    ql_gd3 = tao_quan_ly(
+        "test_giai_doan_3.json", du_lieu_mau
+    )
+
+    tour_gd3 = ql_gd3.lay_tour_theo_ma("ND01")
+
+    # 18.1. Kiểm thử thêm lịch trình
+    print("\n--- 18.1. Thêm lịch trình ---")
+
+    lt = LichTrinhNgay(
+        1,
+        "Khám phá Đà Nẵng",
+        "Đón khách",
+        "Tham quan Sơn Trà",
+        "Dạo biển"
+    )
+
+    kiem_tra(
+        "Thêm lịch trình hợp lệ",
+        ql_gd3.them_lich_trinh("ND01", lt)
+    )
+
+    kiem_tra(
+        "Từ chối thêm lịch trình trùng ngày",
+        ql_gd3.them_lich_trinh("ND01", lt),
+        False
+    )
+
+    kiem_tra(
+        "Từ chối tour không tồn tại",
+        ql_gd3.them_lich_trinh("ND99", lt),
+        False
+    )
+
+    # 18.2. Kiểm thử sửa lịch trình
+    print("\n--- 18.2. Sửa lịch trình ---")
+
+    kiem_tra(
+        "Sửa lịch trình hợp lệ",
+        ql_gd3.sua_lich_trinh(
+            "ND01", 1,
+            tieu_de="Khám phá thành phố Đà Nẵng"
+        )
+    )
+
+    kiem_tra(
+        "Kiểm tra tiêu đề mới",
+        ql_gd3.lay_lich_trinh("ND01")[0].tieu_de,
+        "Khám phá thành phố Đà Nẵng"
+    )
+
+    kiem_tra(
+        "Từ chối sửa tiêu đề rỗng",
+        ql_gd3.sua_lich_trinh(
+            "ND01", 1, tieu_de=""
+        ),
+        False
+    )
+
+    # 18.3. Kiểm thử hoàn tác lịch trình
+    print("\n--- 18.3. Hoàn tác lịch trình ---")
+
+    ds_cu = [
+        lt.to_dict()
+        for lt in tour_gd3.ds_lich_trinh
+    ]
+
+    file_cu = ql_gd3.file_path
+    du_lieu_cu = doc_json(file_cu, {})
+
+    try:
+        # Giả lập lỗi lưu bằng đường dẫn thư mục
+        ql_gd3.file_path = "."
+
+        lt2 = LichTrinhNgay(
+            2,
+            "Tham quan Hội An",
+            "Ăn sáng",
+            "Tham quan phố cổ",
+            "Nghỉ ngơi"
+        )
+
+        kiem_tra(
+            "Phát hiện lỗi lưu khi thêm lịch trình",
+            ql_gd3.them_lich_trinh("ND01", lt2),
+            False
+        )
+
+        kiem_tra(
+            "Hoàn tác khi thêm lịch trình",
+            [lt.to_dict() for lt in tour_gd3.ds_lich_trinh],
+            ds_cu
+        )
+
+        kiem_tra(
+            "Phát hiện lỗi lưu khi sửa lịch trình",
+            ql_gd3.sua_lich_trinh(
+                "ND01", 1, tieu_de="Tiêu đề mới"
+            ),
+            False
+        )
+
+        kiem_tra(
+            "Hoàn tác khi sửa lịch trình",
+            [lt.to_dict() for lt in tour_gd3.ds_lich_trinh],
+            ds_cu
+        )
+
+        kiem_tra(
+            "Phát hiện lỗi lưu khi xóa lịch trình",
+            ql_gd3.xoa_lich_trinh("ND01", 1),
+            False
+        )
+
+        kiem_tra(
+            "Hoàn tác khi xóa lịch trình",
+            [lt.to_dict() for lt in tour_gd3.ds_lich_trinh],
+            ds_cu
+        )
+
+    finally:
+        ql_gd3.file_path = file_cu
+
+    kiem_tra(
+        "Bảo toàn dữ liệu JSON khi lưu lỗi",
+        doc_json(file_cu, {}),
+        du_lieu_cu
+    )
+
+    # 18.4. Kiểm thử xóa lịch trình
+    print("\n--- 18.4. Xóa lịch trình ---")
+
+    kiem_tra(
+        "Xóa lịch trình hợp lệ",
+        ql_gd3.xoa_lich_trinh("ND01", 1)
+    )
+
+    kiem_tra(
+        "Từ chối xóa lịch trình không tồn tại",
+        ql_gd3.xoa_lich_trinh("ND01", 99),
+        False
+    )
+
+    ql_moi = QuanLyTour(file_cu)
+
+    kiem_tra(
+        "Khôi phục dữ liệu sau khi xóa lịch trình",
+        ql_moi.lay_lich_trinh("ND01"),
+        []
+    )
+
+    # 18.5. Kiểm thử chuẩn hóa ngày
+    print("\n--- 18.5. Chuẩn hóa ngày ---")
+
+    kiem_tra(
+        "Chuẩn hóa ngày DD/MM/YYYY",
+        ql_gd3.chuan_hoa_ngay("20/12/2026"),
+        "2026-12-20"
+    )
+
+    kiem_tra(
+        "Giữ nguyên ngày YYYY-MM-DD",
+        ql_gd3.chuan_hoa_ngay("2026-12-20"),
+        "2026-12-20"
+    )
+
+    kiem_tra(
+        "Cập nhật ngày khởi hành",
+        ql_gd3.cap_nhat_tour(
+            "ND01",
+            {"ngay_khoi_hanh": "20/12/2026"}
+        )
+    )
+
+    kiem_tra(
+        "Ngày sau khi cập nhật",
+        tour_gd3.ngay_khoi_hanh,
+        "2026-12-20"
+    )
+
+    kiem_tra(
+        "Ngày được lưu đúng định dạng JSON",
+        doc_json(file_cu, {})["tours"][0]["ngay_khoi_hanh"],
+        "2026-12-20"
+    )
+
+    kiem_tra(
+        "Tìm kiếm theo ngày DD/MM/YYYY",
+        ma_tour(
+            ql_gd3.tim_kiem(
+                ngay_khoi_hanh="20/12/2026"
+            )
+        ),
+        ["ND01"]
+    )
+
+    kiem_tra(
+        "Tìm kiếm theo ngày YYYY-MM-DD",
+        ma_tour(
+            ql_gd3.tim_kiem(
+                ngay_khoi_hanh="2026-12-20"
+            )
+        ),
+        ["ND01"]
+    )
+
+    kiem_tra(
+        "Từ chối ngày tìm kiếm không hợp lệ",
+        ql_gd3.tim_kiem(
+            ngay_khoi_hanh="30/02/2026"
+        ),
+        []
+    )
+
+    # 18.6. Kiểm thử cập nhật phụ thu và phí visa
+    print("\n--- 18.6. Cập nhật phụ thu và phí visa ---")
+
+    kiem_tra(
+        "Cập nhật phụ thu hợp lệ",
+        ql_gd3.cap_nhat_tour(
+            "ND01", {"phu_thu": 300000}
+        )
+    )
+
+    kiem_tra(
+        "Giá vé sau khi cập nhật phụ thu",
+        tour_gd3.tinh_gia_ve(),
+        3300000
+    )
+
+    kiem_tra(
+        "Từ chối phụ thu âm",
+        ql_gd3.cap_nhat_tour(
+            "ND01", {"phu_thu": -100000}
+        ),
+        False
+    )
+
+    qt_gd3 = TourQuocTe(
+        "QT01",
+        "Bangkok - Pattaya",
+        "Thái Lan",
+        4,
+        "2026-12-25",
+        6500000,
+        30,
+        1200000
+    )
+
+    kiem_tra(
+        "Thêm tour quốc tế",
+        ql_gd3.them_tour(qt_gd3)
+    )
+
+    kiem_tra(
+        "Cập nhật phí visa hợp lệ",
+        ql_gd3.cap_nhat_tour(
+            "QT01", {"phi_visa": 1500000}
+        )
+    )
+
+    kiem_tra(
+        "Giá vé sau khi cập nhật phí visa",
+        qt_gd3.tinh_gia_ve(),
+        8000000
+    )
+
+    kiem_tra(
+        "Từ chối phí visa âm",
+        ql_gd3.cap_nhat_tour(
+            "QT01", {"phi_visa": -100000}
+        ),
+        False
+    )
+
+    # 18.7. Kiểm thử làm mới điểm đến
+    print("\n--- 18.7. Làm mới điểm đến ---")
+
+    # Giả lập API đã lưu dữ liệu vào JSON
+    du_lieu = doc_json(file_cu, {})
+
+    du_lieu["destinations"] = ds_diem_den_mau
+
+    kiem_tra(
+        "Giả lập API lưu điểm đến",
+        luu_json(file_cu, du_lieu)
+    )
+
+    kiem_tra(
+        "Làm mới danh sách điểm đến",
+        ql_gd3.lam_moi_diem_den()
+    )
+
+    kiem_tra(
+        "Danh sách điểm đến sau khi làm mới",
+        ql_gd3.lay_ds_diem_den(),
+        ds_diem_den_mau
+    )
+
+    kiem_tra(
+        "Giữ nguyên điểm đến khi lưu nghiệp vụ",
+        ql_gd3.luu_du_lieu()
+    )
+
+    kiem_tra(
+        "Kiểm tra điểm đến trong JSON",
+        doc_json(file_cu, {})["destinations"],
+        ds_diem_den_mau
+    )
+
+    tong_ket_nhom(ket_qua_nhom)
 
     # ==================================================
     # TỔNG KẾT KIỂM THỬ
     # ==================================================
 
     print("\n========================================")
-    print("TỔNG KẾT 17 NHÓM KIỂM THỬ")
+    print("TỔNG KẾT 18 NHÓM KIỂM THỬ")
     print("========================================")
 
     tong_ket_nhom(ket_qua_test)
