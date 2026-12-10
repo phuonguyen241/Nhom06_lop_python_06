@@ -14,6 +14,7 @@ from config import ROLE_ADMIN, ROLE_USER
 from views.admin_view import GiaoDienAdmin
 from views.user_view import GiaoDienUser
 from views.auth_view import GiaoDienTaiKhoan
+from views.destination_view import GiaoDienDiemDen
 
 
 class UngDung:
@@ -70,6 +71,41 @@ class UngDung:
                     "Bạn không có quyền truy cập User!"
                 )
                 return
+            
+        # Chuyen cac trang chuc nang trong giao dien User
+        if ten_trang in (
+            "tim_kiem_tour",
+            "chi_tiet_tour",
+            "dat_tour"
+        ):
+    
+            if not self.quan_ly_tai_khoan.kiem_tra_quyen(ROLE_USER):
+                messagebox.showwarning(
+                    "Cảnh báo",
+                    "Bạn không có quyền truy cập!"
+                )
+                return
+    
+            if not isinstance(
+                self.giao_dien_hien_tai,
+                GiaoDienUser
+            ):
+                self.chuyen_trang("user")
+    
+            if ten_trang == "tim_kiem_tour":
+                self.giao_dien_hien_tai.mo_tim_kiem()
+    
+            elif ten_trang == "chi_tiet_tour":
+                self.giao_dien_hien_tai.mo_chi_tiet_tour(
+                    ma_tour
+                )
+    
+            elif ten_trang == "dat_tour":
+                self.giao_dien_hien_tai.mo_dat_tour(
+                    ma_tour
+                )
+    
+            return
 
         self.xoa_giao_dien()
 
