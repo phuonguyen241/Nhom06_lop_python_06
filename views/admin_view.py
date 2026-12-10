@@ -8,7 +8,12 @@ Created on Wed Dec  9 14:59:59 2026
 import tkinter as tk
 from views.statistics_view import GiaoDienThongKe
 from views.report_view import GiaoDienBaoCao
-
+from views.tour_view import GiaoDienTour
+from views.itinerary_view import GiaoDienLichTrinh
+from views.destination_view import GiaoDienDiemDen
+from views.booking_manager_view import GiaoDienQuanLyPhieu
+from views.customer_view import GiaoDienKhachHang
+from views.service_view import GiaoDienDichVu
 
 class GiaoDienAdmin(tk.Frame):
 
@@ -402,23 +407,144 @@ class GiaoDienAdmin(tk.Frame):
                 padx=5
             )
 
+    # Mo giao dien quan ly tour
     def mo_quan_ly_tour(self):
-        self.hien_thi_tam("Quản lý tour")
 
+        if self.quan_ly_tour is None:
+            self.hien_thi_tam("Quản lý tour")
+            return
+
+        self.xoa_noi_dung()
+
+        self.lbl_tieu_de.config(text="QUẢN LÝ TOUR")
+
+        self.giao_dien_con = GiaoDienTour(
+            self.frame_noi_dung,
+            self.quan_ly_tour
+        )
+
+        self.giao_dien_con.pack(
+            fill="both",
+            expand=True
+        )
+
+    # Mo giao dien quan ly lich trinh
     def mo_lich_trinh(self):
-        self.hien_thi_tam("Quản lý lịch trình")
 
+        if self.quan_ly_tour is None:
+            self.hien_thi_tam("Quản lý lịch trình")
+            return
+
+        self.xoa_noi_dung()
+
+        self.lbl_tieu_de.config(
+            text="QUẢN LÝ LỊCH TRÌNH"
+        )
+
+        self.giao_dien_con = GiaoDienLichTrinh(
+            self.frame_noi_dung,
+            self.quan_ly_tour
+        )
+
+        self.giao_dien_con.pack(
+            fill="both",
+            expand=True
+        )
+
+    # Mo giao dien quan ly khach hang
     def mo_khach_hang(self):
-        self.hien_thi_tam("Quản lý khách hàng")
 
+        if self.quan_ly_tour is None or self.quan_ly_tai_khoan is None:
+            self.hien_thi_tam("Quản lý khách hàng")
+            return
+
+        self.xoa_noi_dung()
+
+        self.lbl_tieu_de.config(
+            text="QUẢN LÝ KHÁCH HÀNG"
+        )
+
+        self.giao_dien_con = GiaoDienKhachHang(
+            self.frame_noi_dung,
+            self.quan_ly_tour,
+            self.quan_ly_tai_khoan
+        )
+
+        self.giao_dien_con.pack(
+            fill="both",
+            expand=True
+        )
+
+    # Mo giao dien quan ly dich vu
     def mo_dich_vu(self):
-        self.hien_thi_tam("Quản lý dịch vụ")
 
+        if self.quan_ly_tour is None or self.quan_ly_tai_khoan is None:
+            self.hien_thi_tam("Quản lý dịch vụ")
+            return
+
+        self.xoa_noi_dung()
+
+        self.lbl_tieu_de.config(
+            text="QUẢN LÝ DỊCH VỤ"
+        )
+
+        self.giao_dien_con = GiaoDienDichVu(
+            self.frame_noi_dung,
+            self.quan_ly_tour,
+            self.quan_ly_tai_khoan
+        )
+
+        self.giao_dien_con.pack(
+            fill="both",
+            expand=True
+        )
+
+    # Mo giao dien quan ly phieu dat
     def mo_phieu_dat(self):
-        self.hien_thi_tam("Quản lý phiếu đặt")
 
+        if self.quan_ly_tour is None or self.quan_ly_tai_khoan is None:
+            self.hien_thi_tam("Quản lý phiếu đặt")
+            return
+
+        self.xoa_noi_dung()
+
+        self.lbl_tieu_de.config(
+            text="QUẢN LÝ PHIẾU ĐẶT"
+        )
+
+        self.giao_dien_con = GiaoDienQuanLyPhieu(
+            self.frame_noi_dung,
+            self.quan_ly_tour,
+            self.quan_ly_tai_khoan
+        )
+
+        self.giao_dien_con.pack(
+            fill="both",
+            expand=True
+        )
+
+    # Mo giao dien tra cuu diem den
     def mo_diem_den(self):
-        self.hien_thi_tam("Tra cứu điểm đến")
+
+        if self.quan_ly_tour is None:
+            self.hien_thi_tam("Tra cứu điểm đến")
+            return
+
+        self.xoa_noi_dung()
+
+        self.lbl_tieu_de.config(
+            text="TRA CỨU ĐIỂM ĐẾN"
+        )
+
+        self.giao_dien_con = GiaoDienDiemDen(
+            self.frame_noi_dung,
+            self.quan_ly_tour
+        )
+
+        self.giao_dien_con.pack(
+            fill="both",
+            expand=True
+        )
 
     # Mo giao dien thong ke
     def mo_thong_ke(self):
