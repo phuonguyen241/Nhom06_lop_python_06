@@ -170,6 +170,14 @@ class QuanLyTour:
             print("Lỗi khi lưu dữ liệu:", e)
             return False
         
+    # Luu du lieu va xu ly ngoai le de hoan tac
+    def luu_an_toan(self):
+        try:
+            return self.luu_du_lieu()
+        except Exception as e:
+            print("Lỗi khi lưu dữ liệu:", e)
+            return False
+    
     # Chuẩn hóa ngày về YYYY-MM-DD
     def chuan_hoa_ngay(self, ngay):
         if type(ngay) != str:
@@ -211,7 +219,7 @@ class QuanLyTour:
 
         self.ds_tour.append(tour)
 
-        if self.luu_du_lieu():
+        if self.luu_an_toan():
             return True
 
         self.ds_tour.remove(tour)
@@ -237,7 +245,7 @@ class QuanLyTour:
                 self.ds_tour.pop(i)
 
                 try:
-                    if self.luu_du_lieu():
+                    if self.luu_an_toan():
                         return True
                 except Exception as e:
                     print("Lỗi khi xóa tour:", e)
@@ -377,7 +385,7 @@ class QuanLyTour:
                     elif isinstance(tour, TourQuocTe):
                         tour.phi_visa = phi_visa_moi
 
-                    if self.luu_du_lieu():
+                    if self.luu_an_toan():
                         return True
 
                 except Exception as e:
@@ -413,7 +421,7 @@ class QuanLyTour:
         try:
             tour.them_lich_trinh(lich_trinh)
 
-            if self.luu_du_lieu():
+            if self.luu_an_toan():
                 return True
 
         except Exception as e:
@@ -453,7 +461,7 @@ class QuanLyTour:
                 buoi_toi=buoi_toi
             )
     
-            if ket_qua and self.luu_du_lieu():
+            if ket_qua and self.luu_an_toan():
                 return True
     
         except Exception as e:
@@ -482,7 +490,7 @@ class QuanLyTour:
         try:
             ket_qua = tour.xoa_lich_trinh(thu_tu_ngay)
     
-            if ket_qua and self.luu_du_lieu():
+            if ket_qua and self.luu_an_toan():
                 return True
     
         except Exception as e:
@@ -626,7 +634,7 @@ class QuanLyTour:
     
         self.ds_khach_hang.append(khach_hang)
     
-        if self.luu_du_lieu():
+        if self.luu_an_toan():
             return True
         else:
             self.ds_khach_hang.remove(khach_hang)
@@ -685,7 +693,7 @@ class QuanLyTour:
             # Hoan tac khi khong luu duoc tai khoan
             self.ds_khach_hang.remove(khach_hang)
 
-            if not self.luu_du_lieu():
+            if not self.luu_an_toan():
                 self.ds_khach_hang.append(khach_hang)
 
                 raise RuntimeError(
@@ -729,7 +737,7 @@ class QuanLyTour:
         kh.sdt = kh_moi.sdt
         kh.email = kh_moi.email
 
-        if self.luu_du_lieu():
+        if self.luu_an_toan():
             return True
 
         # Hoan tac khi luu that bai
@@ -765,7 +773,7 @@ class QuanLyTour:
 
         self.ds_khach_hang.remove(kh)
 
-        if self.luu_du_lieu():
+        if self.luu_an_toan():
             return True
 
         # Hoan tac khi luu that bai
@@ -788,7 +796,7 @@ class QuanLyTour:
     
         self.ds_dich_vu.append(dich_vu)
     
-        if self.luu_du_lieu():
+        if self.luu_an_toan():
             return True
         else:
             self.ds_dich_vu.remove(dich_vu)
@@ -823,7 +831,7 @@ class QuanLyTour:
         dv.ten_dv = dv_moi.ten_dv
         dv.don_gia = dv_moi.don_gia
 
-        if self.luu_du_lieu():
+        if self.luu_an_toan():
             return True
 
         # Hoan tac khi luu that bai
@@ -855,7 +863,7 @@ class QuanLyTour:
 
         self.ds_dich_vu.remove(dv)
 
-        if self.luu_du_lieu():
+        if self.luu_an_toan():
             return True
 
         # Hoan tac khi luu that bai
@@ -931,7 +939,7 @@ class QuanLyTour:
     
         self.ds_phieu_dat.append(phieu)
     
-        if self.luu_du_lieu():
+        if self.luu_an_toan():
             return True
         else:
             self.ds_phieu_dat.remove(phieu)
@@ -952,7 +960,7 @@ class QuanLyTour:
 
         try:
             if phieu.xac_nhan_dat():
-                if self.luu_du_lieu():
+                if self.luu_an_toan():
                     return True
             else:
                 print("Không thể xác nhận phiếu đặt!")
@@ -981,7 +989,7 @@ class QuanLyTour:
     
         try:
             if phieu.huy_dat():
-                if self.luu_du_lieu():
+                if self.luu_an_toan():
                     return True
             else:
                 print("Không thể hủy phiếu đặt!")
