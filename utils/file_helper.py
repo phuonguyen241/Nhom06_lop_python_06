@@ -133,8 +133,17 @@ def xuat_lich_trinh_text(tour, ten_file="data/lich_trinh_tour.txt"):
             f.write(f"- Mã tour: {tour.ma_tour}\n")
             f.write(f"- Điểm đến: {tour.diem_den}\n")
             f.write(f"- Số ngày: {tour.so_ngay} ngày\n")
-            f.write(f"- Khởi hành ngày: {tour.ngay_khoi_hanh}\n")
-            f.write(f"- Giá vé: {tour.tinh_gia_ve()} VNĐ\n")
+            ngay = tour.ngay_khoi_hanh.split("-")
+
+            if len(ngay) == 3:
+                ngay_hien_thi = f"{ngay[2]}/{ngay[1]}/{ngay[0]}"
+            else:
+                ngay_hien_thi = tour.ngay_khoi_hanh
+            
+            f.write(f"- Khởi hành ngày: {ngay_hien_thi}\n")
+            gia_ve = f"{tour.tinh_gia_ve():,.0f}".replace(",", ".")
+
+            f.write(f"- Giá vé: {gia_ve} VNĐ\n")
             f.write("----------------------------------------\n")
             # Xuất lịch trình chi tiết từng ngày
             f.write("LỊCH TRÌNH CHI TIẾT\n")
