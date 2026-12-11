@@ -1,0 +1,247 @@
+{
+    "tours": [
+        {
+            "loai_tour": "NoiDia",
+            "ma_tour": "ND01",
+            "ten_tour": "Đà Nẵng - Hội An - Bà Nà Hills",
+            "diem_den": "Đà Nẵng",
+            "so_ngay": 3,
+            "ngay_khoi_hanh": "2026-12-20",
+            "gia_co_ban": 3200000.0,
+            "so_cho_toi_da": 25,
+            "so_cho_da_dat": 1,
+            "ds_lich_trinh": [
+                {
+                    "thu_tu_ngay": 1,
+                    "tieu_de": "Khởi hành Đà Nẵng - Bán đảo Sơn Trà",
+                    "buoi_sang": "Đón khách tại sân bay Đà Nẵng, nhận phòng khách sạn",
+                    "buoi_chieu": "Tham quan chùa Linh Ứng và bán đảo Sơn Trà",
+                    "buoi_toi": "Tự do tắm biển Mỹ Khê, thưởng thức hải sản"
+                },
+                {
+                    "thu_tu_ngay": 2,
+                    "tieu_de": "Bà Nà Hills - Phố cổ Hội An",
+                    "buoi_sang": "Khám phá Cầu Vàng và khu du lịch Bà Nà Hills",
+                    "buoi_chieu": "Di chuyển vào phố cổ Hội An, tham quan Chùa Cầu",
+                    "buoi_toi": "Dạo phố đèn lồng, thả hoa đăng trên sông Hoài"
+                },
+                {
+                    "thu_tu_ngay": 3,
+                    "tieu_de": "Sông Hàn - Chợ Hàn - Tiễn khách",
+                    "buoi_sang": "Tham quan cầu Sông Hàn và mua sắm tại chợ Hàn",
+                    "buoi_chieu": "Dạo mát ven sông Hàn, làm thủ tục trả phòng",
+                    "buoi_toi": "Tiễn đoàn ra sân bay, kết thúc chuyến đi"
+                }
+            ],
+            "phu_thu": 200000.0
+        },
+        {
+            "loai_tour": "QuocTe",
+            "ma_tour": "QT02",
+            "ten_tour": "Singapore - Gardens by the Bay - Đảo Sentosa",
+            "diem_den": "Singapore",
+            "so_ngay": 3,
+            "ngay_khoi_hanh": "2027-01-05",
+            "gia_co_ban": 8900000.0,
+            "so_cho_toi_da": 20,
+            "so_cho_da_dat": 1,
+            "ds_lich_trinh": [
+                {
+                    "thu_tu_ngay": 1,
+                    "tieu_de": "TP.HCM - Singapore - Công viên Merlion",
+                    "buoi_sang": "Bay từ TP.HCM đến sân bay quốc tế Changi",
+                    "buoi_chieu": "Check-in tượng sư tử biển Merlion và nhà hát Esplanade",
+                    "buoi_toi": "Ngắm nhạc nước Spectra Light & Water Show tại Marina Bay"
+                },
+                {
+                    "thu_tu_ngay": 2,
+                    "tieu_de": "Gardens by the Bay - Đảo Sentosa",
+                    "buoi_sang": "Tham quan khu vườn siêu cây Gardens by the Bay",
+                    "buoi_chieu": "Khám phá đảo nghỉ dưỡng Sentosa và thủy cung S.E.A Aquarium",
+                    "buoi_toi": "Tự do khám phá ẩm thực đường phố Chinatown"
+                },
+                {
+                    "thu_tu_ngay": 3,
+                    "tieu_de": "Jewel Changi - Trở về TP.HCM",
+                    "buoi_sang": "Mua sắm tại đại lộ Orchard và tham quan thác nước Jewel Changi",
+                    "buoi_chieu": "Làm thủ tục chuyến bay về TP.HCM",
+                    "buoi_toi": "Kết thúc chuyến du lịch Singapore"
+                }
+            ],
+            "phi_visa": 1500000.0
+        }
+    ],
+    "customers": [
+        {
+            "ma_kh": "KH001",
+            "ho_ten": "Nguyễn Văn An",
+            "sdt": "0901234567",
+            "email": "an@example.com"
+        },
+        {
+            "ma_kh": "KH002",
+            "ho_ten": "Trần Thị Bình",
+            "sdt": "0912345678",
+            "email": "binh@example.com"
+        },
+        {
+            "ma_kh": "KH003",
+            "ho_ten": "Lê Minh Tuấn",
+            "sdt": "0923456789",
+            "email": "tuan@example.com"
+        },
+        {
+            "ma_kh": "KH004",
+            "ho_ten": "Phạm Ngọc Mai",
+            "sdt": "0934567890",
+            "email": "mai@example.com"
+        },
+        {
+            "ma_kh": "KH005",
+            "ho_ten": "Hoàng Đức Nam",
+            "sdt": "0945678901",
+            "email": "nam@example.com"
+        },
+        {
+            "ma_kh": "KH006",
+            "ho_ten": "Võ Thanh Hà",
+            "sdt": "0986789012",
+            "email": "ha@example.com"
+        }
+    ],
+    "services": [
+        {
+            "ma_dv": "DV001",
+            "ten_dv": "Bảo hiểm du lịch",
+            "don_gia": 150000
+        },
+        {
+            "ma_dv": "DV002",
+            "ten_dv": "Đưa đón sân bay",
+            "don_gia": 300000
+        },
+        {
+            "ma_dv": "DV003",
+            "ten_dv": "Thuê xe tham quan",
+            "don_gia": 500000
+        },
+        {
+            "ma_dv": "DV004",
+            "ten_dv": "Hướng dẫn viên du lịch",
+            "don_gia": 250000
+        },
+        {
+            "ma_dv": "DV005",
+            "ten_dv": "Suất ăn bổ sung",
+            "don_gia": 200000
+        },
+        {
+            "ma_dv": "DV006",
+            "ten_dv": "Vé tham quan",
+            "don_gia": 350000
+        }
+    ],
+    "bookings": [
+        {
+            "ma_dat_cho": "PD01",
+            "ma_khach_hang": "KH001",
+            "ma_tour": "ND01",
+            "ds_ma_dich_vu": [
+                "DV001"
+            ],
+            "so_luong_ve": 2,
+            "ngay_dat": "2026-12-11",
+            "tong_tien": null,
+            "trang_thai": "Chờ xác nhận"
+        },
+        {
+            "ma_dat_cho": "PD02",
+            "ma_khach_hang": "KH001",
+            "ma_tour": "QT02",
+            "ds_ma_dich_vu": [
+                "DV002"
+            ],
+            "so_luong_ve": 1,
+            "ngay_dat": "2026-12-11",
+            "tong_tien": 10700000.0,
+            "trang_thai": "Đã xác nhận"
+        },
+        {
+            "ma_dat_cho": "PD03",
+            "ma_khach_hang": "KH001",
+            "ma_tour": "ND01",
+            "ds_ma_dich_vu": [],
+            "so_luong_ve": 1,
+            "ngay_dat": "2026-12-11",
+            "tong_tien": null,
+            "trang_thai": "Đã hủy"
+        },
+        {
+            "ma_dat_cho": "PD04",
+            "ma_khach_hang": "KH002",
+            "ma_tour": "QT02",
+            "ds_ma_dich_vu": [
+                "DV004",
+                "DV006"
+            ],
+            "so_luong_ve": 1,
+            "ngay_dat": "2026-12-11",
+            "tong_tien": null,
+            "trang_thai": "Chờ xác nhận"
+        },
+        {
+            "ma_dat_cho": "PD05",
+            "ma_khach_hang": "KH002",
+            "ma_tour": "ND01",
+            "ds_ma_dich_vu": [
+                "DV005"
+            ],
+            "so_luong_ve": 1,
+            "ngay_dat": "2026-12-11",
+            "tong_tien": 3600000.0,
+            "trang_thai": "Đã xác nhận"
+        },
+        {
+            "ma_dat_cho": "PD06",
+            "ma_khach_hang": "KH002",
+            "ma_tour": "QT02",
+            "ds_ma_dich_vu": [],
+            "so_luong_ve": 5,
+            "ngay_dat": "2026-12-11",
+            "tong_tien": 52000000.0,
+            "trang_thai": "Đã hủy"
+        }
+    ],
+    "destinations": [
+        {
+            "tu_khoa": "Đà Nẵng",
+            "ten_dia_diem": "Đà Nẵng",
+            "dia_chi": "Thành phố Đà Nẵng, Việt Nam",
+            "toa_do": {
+                "lat": 16.068,
+                "lon": 108.212
+            },
+            "nguon": "OpenStreetMap Nominatim API"
+        },
+        {
+            "tu_khoa": "Singapore",
+            "ten_dia_diem": "Singapore",
+            "dia_chi": "Singapore",
+            "toa_do": {
+                "lat": 1.3521,
+                "lon": 103.8198
+            },
+            "nguon": "OpenStreetMap Nominatim API"
+        },
+        {
+            "tu_khoa": "Đà Lạt, Việt Nam",
+            "ten_dia_diem": "Đà Lạt",
+            "dia_chi": "Đà Lạt, Thành phố Đà Lạt, Lâm Đồng, Việt Nam",
+            "toa_do": {
+                "lat": 11.94646,
+                "lon": 108.44193
+            },
+            "nguon": "Open-Meteo Geocoding API"
+        }
+    ]
+}
