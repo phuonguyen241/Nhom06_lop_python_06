@@ -1,0 +1,26 @@
+[
+    {
+        "ma_tai_khoan": "TK_ADMIN",
+        "ten_dang_nhap": "admin",
+        "mat_khau_hash": "25404ab8313a183a5d9e1938b3911168:18426b76531896721d9d9f582d72497e9f77da42d74f4577e793f98a0af1515f",
+        "ho_ten": "Quản trị viên",
+        "vai_tro": "Admin",
+        "ma_khach_hang": null
+    },
+    {
+        "ma_tai_khoan": "TK001",
+        "ten_dang_nhap": "user_test",
+        "mat_khau_hash": "5c9c0e75f102791467cbb40761602633:2ae871501e2cc6f4de0447d289f819638cb13dd07f0bd2eba559b319c12be085",
+        "ho_ten": "Nguyễn Văn An",
+        "vai_tro": "User",
+        "ma_khach_hang": "KH001"
+    },
+    {
+        "ma_tai_khoan": "TK002",
+        "ten_dang_nhap": "user_test_02",
+        "mat_khau_hash": "ee4503184a7980fe5518f3ff75c9826d:40295272f9868e4a0bdea23b0528f99c9d36241e1808bc7cb0d3d700fda4c154",
+        "ho_ten": "Trần Thị Bình",
+        "vai_tro": "User",
+        "ma_khach_hang": "KH002"
+    }
+]
