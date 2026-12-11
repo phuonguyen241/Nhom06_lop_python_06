@@ -14,6 +14,7 @@ from views.destination_view import GiaoDienDiemDen
 from views.booking_manager_view import GiaoDienQuanLyPhieu
 from views.customer_view import GiaoDienKhachHang
 from views.service_view import GiaoDienDichVu
+from views.profile_view import GiaoDienCaNhan
 
 class GiaoDienAdmin(tk.Frame):
 
@@ -184,6 +185,7 @@ class GiaoDienAdmin(tk.Frame):
         if self.giao_dien_con is not None:
             self.giao_dien_con.destroy()
             self.giao_dien_con = None
+            self.lbl_tieu_de.pack_forget()
 
     # Hien thi giao dien tam
     def hien_thi_tam(self, tieu_de):
@@ -258,6 +260,7 @@ class GiaoDienAdmin(tk.Frame):
     
         self.xoa_noi_dung()
         self.lbl_tieu_de.config(text="TỔNG QUAN")
+        self.lbl_tieu_de.pack(side="left")
     
         frame = tk.Frame(
             self.frame_noi_dung,
@@ -590,8 +593,29 @@ class GiaoDienAdmin(tk.Frame):
             expand=True
         )
 
+    # Mo giao dien tai khoan
     def mo_tai_khoan(self):
-        self.hien_thi_tam("Tài khoản")
+
+        if self.quan_ly_tour is None or self.quan_ly_tai_khoan is None:
+            self.hien_thi_tam("Tài khoản")
+            return
+
+        self.xoa_noi_dung()
+
+        self.lbl_tieu_de.config(
+            text="TÀI KHOẢN"
+        )
+
+        self.giao_dien_con = GiaoDienCaNhan(
+            self.frame_noi_dung,
+            self.quan_ly_tour,
+            self.quan_ly_tai_khoan
+        )
+
+        self.giao_dien_con.pack(
+            fill="both",
+            expand=True
+        )
 
 
 # Kiem thu giao dien doc lap

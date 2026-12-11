@@ -15,6 +15,7 @@ from tkinter import ttk
 from PIL import Image, ImageTk
 from models.tour import TourNoiDia, TourQuocTe
 from widgets.tour_card import TourCard
+from views.profile_view import GiaoDienCaNhan
 
 
 class GiaoDienUser(tk.Frame):
@@ -218,6 +219,9 @@ class GiaoDienUser(tk.Frame):
             self.giao_dien_con.destroy()
             self.giao_dien_con = None
 
+        # An tieu de chung khi chuyen giao dien
+        self.lbl_tieu_de.pack_forget()
+
     # Hien thi giao dien tam
     def hien_thi_tam(self, tieu_de):
 
@@ -228,6 +232,7 @@ class GiaoDienUser(tk.Frame):
         self.lbl_tieu_de.config(
             text=tieu_de.upper()
         )
+        self.lbl_tieu_de.pack(side="left")
 
         frame = tk.Frame(
             self.frame_noi_dung,
@@ -264,6 +269,7 @@ class GiaoDienUser(tk.Frame):
         self.lbl_tieu_de.config(
             text="TRANG CHỦ"
         )
+        self.lbl_tieu_de.pack(side="left")
     
         self.giao_dien_con = tk.Frame(
             self.frame_noi_dung,
@@ -683,8 +689,31 @@ class GiaoDienUser(tk.Frame):
             expand=True
         )
 
+    # Mo giao dien tai khoan
     def mo_tai_khoan(self):
-        self.hien_thi_tam("Tài khoản")
+
+        if self.quan_ly_tour is None or self.quan_ly_tai_khoan is None:
+            self.hien_thi_tam("Tài khoản")
+            return
+
+        self.xoa_noi_dung()
+
+        self.chon_menu("Tài khoản")
+
+        self.lbl_tieu_de.config(
+            text="TÀI KHOẢN"
+        )
+
+        self.giao_dien_con = GiaoDienCaNhan(
+            self.frame_noi_dung,
+            self.quan_ly_tour,
+            self.quan_ly_tai_khoan
+        )
+
+        self.giao_dien_con.pack(
+            fill="both",
+            expand=True
+        )
 
 
 # Kiem thu giao dien doc lap
