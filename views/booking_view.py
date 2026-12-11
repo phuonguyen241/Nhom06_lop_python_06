@@ -29,10 +29,6 @@ class GiaoDienDatTour(tk.Frame):
         self.ds_checkbutton = []
         self.da_dat = False
 
-        tk.Label(self, text="ĐẶT TOUR DU LỊCH", bg=MAU_NEN,
-                 fg=MAU_CHU_DAO, font=("Arial", 22, "bold")).pack(
-                     anchor="w", padx=20, pady=(12, 4))
-
         # Chỉ User có thông tin khách hàng hợp lệ mới được đặt tour.
         if not quan_ly_tai_khoan.kiem_tra_quyen(ROLE_USER):
             self.hien_thi_loi("Vui lòng đăng nhập bằng tài khoản User.")
@@ -56,43 +52,75 @@ class GiaoDienDatTour(tk.Frame):
         return datetime.strptime(ngay_chuan, "%Y-%m-%d").strftime("%d/%m/%Y")
 
     def hien_thi_loi(self, noi_dung):
+        tk.Label(self, text="ĐẶT TOUR DU LỊCH", bg=MAU_NEN,
+                 fg=MAU_CHU_DAO, font=("Arial", 20, "bold")).pack(
+                     anchor="w", padx=12, pady=4)
         tk.Label(self, text=noi_dung, bg=MAU_NEN, fg=MAU_CHU,
                  font=("Arial", 12)).pack(padx=20, pady=20)
         tk.Button(self, text="Quay lại", bg=MAU_QUAY_LAI, fg=MAU_CHU,
                   font=("Arial", 11), command=self.quay_lai).pack()
 
     def tao_giao_dien(self):
-        tk.Label(self, text="Kiểm tra thông tin và chọn dịch vụ cho chuyến đi.",
-                 bg=MAU_NEN, fg=MAU_CHU, font=("Arial", 11)).pack(
-                     anchor="w", padx=20, pady=(0, 8))
+        # Phần nội dung có thể cuộn khi khung User không đủ chiều cao.
+        khung_noi_dung = tk.Frame(self, bg=MAU_NEN)
+        khung_noi_dung.pack(fill="both", expand=True, padx=12, pady=(0, 4))
+        canvas_noi_dung = tk.Canvas(khung_noi_dung, bg=MAU_NEN,
+                                    highlightthickness=0, width=1, height=1)
+        thanh_cuon_noi_dung = ttk.Scrollbar(khung_noi_dung, orient="vertical",
+                                          command=canvas_noi_dung.yview)
+        canvas_noi_dung.configure(yscrollcommand=thanh_cuon_noi_dung.set)
+        thanh_cuon_noi_dung.pack(side="right", fill="y")
+        canvas_noi_dung.pack(side="left", fill="both", expand=True)
+        noi_dung = tk.Frame(canvas_noi_dung, bg=MAU_NEN)
+        cua_so_noi_dung = canvas_noi_dung.create_window((0, 0), window=noi_dung,
+                                                        anchor="nw")
+
+        def cap_nhat_khung(event=None):
+            # Không ép nội dung thấp hơn chiều cao cần thiết của các widget.
+            chieu_cao = max(noi_dung.winfo_reqheight(), canvas_noi_dung.winfo_height())
+            canvas_noi_dung.itemconfigure(cua_so_noi_dung,
+                                         width=canvas_noi_dung.winfo_width(),
+                                         height=chieu_cao)
+            canvas_noi_dung.configure(scrollregion=canvas_noi_dung.bbox("all"))
+
+        noi_dung.bind("<Configure>", cap_nhat_khung)
+        canvas_noi_dung.bind("<Configure>", cap_nhat_khung)
+
+        khung_tieu_de = tk.Frame(noi_dung, bg=MAU_NEN)
+        khung_tieu_de.pack(fill="x", pady=(0, 4))
+        tk.Label(khung_tieu_de, text="ĐẶT TOUR DU LỊCH", bg=MAU_NEN,
+                 fg=MAU_CHU_DAO, font=("Arial", 20, "bold")).pack(side="left")
+        tk.Label(khung_tieu_de, text="Kiểm tra thông tin và chọn dịch vụ cho chuyến đi.",
+                 bg=MAU_NEN, fg=MAU_CHU, font=("Arial", 11)).pack(side="left", padx=12)
 
         # 1. Thông tin tour
-        khung_tour = tk.Frame(self, bg=MAU_TRANG)
-        khung_tour.pack(fill="x", padx=20, pady=(0, 8))
+        khung_tour = tk.Frame(noi_dung, bg=MAU_TRANG)
+        khung_tour.pack(fill="x", pady=(0, 4))
         tk.Label(khung_tour, text=self.tour.ma_tour + " - " + self.tour.ten_tour,
                  bg=MAU_TRANG, fg=MAU_CHU_DAO, font=("Arial", 16, "bold"),
-                 wraplength=850, justify="left").grid(row=0, column=0, columnspan=2,
-                                                       sticky="w", padx=15, pady=(8, 4))
+                 wraplength=850, justify="left").grid(row=0, column=0, columnspan=3,
+                                                       sticky="w", padx=12, pady=(4, 1))
         thong_tin = [
             "Điểm đến: " + self.tour.diem_den,
             "Khởi hành: " + self.dinh_dang_ngay(self.tour.ngay_khoi_hanh),
-            f"Thời gian: {self.tour.so_ngay} ngày",
-            "Giá vé: " + self.dinh_dang_tien(self.tour.tinh_gia_ve()) + "/vé"
+            "Giá vé: " + self.dinh_dang_tien(self.tour.tinh_gia_ve()) + "/vé",
+            f"Thời gian: {self.tour.so_ngay} ngày"
         ]
         for i in range(len(thong_tin)):
             tk.Label(khung_tour, text=thong_tin[i], bg=MAU_TRANG,
                      fg=MAU_CHU, font=("Arial", 11)).grid(
-                         row=i // 2 + 1, column=i % 2, sticky="w", padx=15, pady=3)
+                         row=i // 3 + 1, column=i % 3, sticky="w", padx=12, pady=0)
         self.lbl_so_cho = tk.Label(khung_tour, bg=MAU_TRANG, fg=MAU_PHU,
                                    font=("Arial", 12, "bold"))
-        self.lbl_so_cho.grid(row=3, column=0, columnspan=2,
-                             sticky="w", padx=15, pady=(3, 8))
+        self.lbl_so_cho.grid(row=2, column=1, columnspan=2,
+                             sticky="w", padx=12, pady=(0, 4))
         khung_tour.columnconfigure(0, weight=1)
         khung_tour.columnconfigure(1, weight=1)
+        khung_tour.columnconfigure(2, weight=1)
 
         # 2. Khách hàng và dịch vụ, đặt cạnh nhau để tiết kiệm diện tích.
-        khung_form = tk.Frame(self, bg=MAU_NEN)
-        khung_form.pack(fill="both", expand=True, padx=20, pady=(0, 8))
+        khung_form = tk.Frame(noi_dung, bg=MAU_NEN)
+        khung_form.pack(fill="both", expand=True)
         khung_form.columnconfigure(0, weight=1)
         khung_form.columnconfigure(1, weight=1)
         khung_form.rowconfigure(0, weight=1)
@@ -100,34 +128,39 @@ class GiaoDienDatTour(tk.Frame):
         khung_khach.grid(row=0, column=0, sticky="nsew", padx=(0, 5))
         tk.Label(khung_khach, text="Thông tin khách hàng", bg=MAU_TRANG,
                  fg=MAU_CHU_DAO, font=("Arial", 14, "bold")).pack(
-                     anchor="w", padx=15, pady=(8, 4))
-        for noi_dung in ["Mã khách: " + self.khach_hang.ma_kh,
-                         "Họ tên: " + self.khach_hang.ho_ten,
-                         "SĐT: " + self.khach_hang.sdt,
-                         "Email: " + self.khach_hang.email]:
-            tk.Label(khung_khach, text=noi_dung, bg=MAU_TRANG, fg=MAU_CHU,
+                     anchor="w", padx=12, pady=(4, 1))
+        # Mã khách và SĐT nằm cùng một dòng để giảm chiều cao.
+        khung_ma_sdt = tk.Frame(khung_khach, bg=MAU_TRANG)
+        khung_ma_sdt.pack(fill="x", padx=12)
+        tk.Label(khung_ma_sdt, text="Mã khách: " + self.khach_hang.ma_kh,
+                 bg=MAU_TRANG, fg=MAU_CHU, font=("Arial", 11)).pack(side="left")
+        tk.Label(khung_ma_sdt, text="SĐT: " + self.khach_hang.sdt,
+                 bg=MAU_TRANG, fg=MAU_CHU, font=("Arial", 11)).pack(side="left", padx=(20, 0))
+        for thong_tin_khach in ["Họ tên: " + self.khach_hang.ho_ten,
+                                "Email: " + self.khach_hang.email]:
+            tk.Label(khung_khach, text=thong_tin_khach, bg=MAU_TRANG, fg=MAU_CHU,
                      font=("Arial", 11), wraplength=420, justify="left").pack(
-                         anchor="w", padx=15, pady=1)
+                         anchor="w", padx=12, pady=0)
         khung_ve = tk.Frame(khung_khach, bg=MAU_TRANG)
-        khung_ve.pack(fill="x", padx=15, pady=4)
+        khung_ve.pack(fill="x", padx=12, pady=(2, 4))
         tk.Label(khung_ve, text="Số lượng vé:", bg=MAU_TRANG, fg=MAU_CHU,
                  font=("Arial", 11, "bold")).pack(side="left", padx=(0, 10))
         self.entry_so_ve = tk.Entry(khung_ve, font=("Arial", 12), width=8)
         self.entry_so_ve.insert(0, "1")
-        self.entry_so_ve.pack(side="left", ipady=3)
+        self.entry_so_ve.pack(side="left", ipady=1)
         self.entry_so_ve.bind("<KeyRelease>", self.cap_nhat_tong_tien)
 
         khung_dv = tk.Frame(khung_form, bg=MAU_TRANG)
         khung_dv.grid(row=0, column=1, sticky="nsew", padx=(5, 0))
         tk.Label(khung_dv, text="Dịch vụ đi kèm", bg=MAU_TRANG, fg=MAU_CHU_DAO,
-                 font=("Arial", 14, "bold")).pack(anchor="w", padx=15, pady=(8, 2))
+                 font=("Arial", 14, "bold")).pack(anchor="w", padx=12, pady=(4, 1))
         tk.Label(khung_dv, text="Đơn giá tính theo từng khách", bg=MAU_TRANG,
-                 fg=MAU_CHU, font=("Arial", 11)).pack(anchor="w", padx=15)
+                 fg=MAU_CHU, font=("Arial", 11)).pack(anchor="w", padx=12)
 
         # Canvas và thanh cuộn giúp hiển thị được danh sách dịch vụ dài.
         khung_cuon = tk.Frame(khung_dv, bg=MAU_TRANG)
-        khung_cuon.pack(fill="both", expand=True, padx=15, pady=(4, 8))
-        canvas = tk.Canvas(khung_cuon, bg=MAU_TRANG, height=90, width=320,
+        khung_cuon.pack(fill="both", expand=True, padx=12, pady=(2, 4))
+        canvas = tk.Canvas(khung_cuon, bg=MAU_TRANG, height=75, width=320,
                            highlightthickness=0)
         thanh_cuon = ttk.Scrollbar(khung_cuon, orient="vertical", command=canvas.yview)
         canvas.configure(yscrollcommand=thanh_cuon.set)
@@ -144,7 +177,7 @@ class GiaoDienDatTour(tk.Frame):
                            variable=bien_chon, command=self.cap_nhat_tong_tien,
                            bg=MAU_TRANG, fg=MAU_CHU, font=("Arial", 11),
                            activebackground=MAU_TRANG, anchor="w")
-            check.pack(fill="x", pady=2)
+            check.pack(fill="x", pady=0)
             self.ds_checkbutton.append(check)
         if not self.ds_chon_dich_vu:
             tk.Label(danh_sach, text="Chưa có dịch vụ đi kèm.", bg=MAU_TRANG,
@@ -152,34 +185,35 @@ class GiaoDienDatTour(tk.Frame):
 
         # 3. Tổng tiền dự kiến và các nút chức năng
         khung_tien = tk.Frame(self, bg=MAU_TRANG)
-        khung_tien.pack(fill="x", padx=20, pady=(0, 6))
+        khung_tien.pack(fill="x", padx=12, pady=(0, 3))
         tk.Label(khung_tien, text="Tổng tiền dự kiến", bg=MAU_TRANG,
-                 fg=MAU_CHU_DAO, font=("Arial", 14, "bold")).pack(side="left", padx=15, pady=8)
+                 fg=MAU_CHU_DAO, font=("Arial", 14, "bold")).pack(side="left", padx=12, pady=3)
         self.lbl_tong_tien = tk.Label(khung_tien, text="---", bg=MAU_TRANG,
                                      fg=MAU_CHU_DAO, font=("Arial", 20, "bold"))
-        self.lbl_tong_tien.pack(side="right", padx=15, pady=8)
+        self.lbl_tong_tien.pack(side="right", padx=12, pady=3)
         lbl_ghi_chu = tk.Label(self, text="Phiếu mới chờ Admin xác nhận. Số chỗ và tổng tiền chỉ được chốt khi xác nhận.",
                                bg=MAU_NEN, fg=MAU_CHU, font=("Arial", 11), wraplength=950,
                                justify="left")
-        lbl_ghi_chu.pack(anchor="w", padx=20, pady=(0, 6))
+        lbl_ghi_chu.pack(anchor="w", padx=12, pady=(0, 3))
         khung_nut = tk.Frame(self, bg=MAU_NEN)
-        khung_nut.pack(fill="x", padx=20, pady=(0, 12))
+        khung_nut.pack(fill="x", padx=12, pady=(0, 4))
         tk.Button(khung_nut, text="Quay lại", bg=MAU_QUAY_LAI, fg=MAU_CHU,
-                  font=("Arial", 11), width=16, height=1, pady=7, relief="flat",
+                  font=("Arial", 11), width=16, height=1, pady=3, relief="flat",
                   command=self.quay_lai).pack(side="left", padx=(0, 10))
         self.nut_tinh = tk.Button(khung_nut, text="Tính tổng tiền", bg=MAU_PHU, fg="white",
-                                  font=("Arial", 11), width=16, height=1, pady=7, relief="flat",
+                                  font=("Arial", 11), width=16, height=1, pady=3, relief="flat",
                                   command=self.tinh_tong_tien)
         self.nut_tinh.pack(side="right", padx=(10, 0))
         self.nut_dat = tk.Button(khung_nut, text="Đặt tour", bg=MAU_CHU_DAO, fg="white",
-                                 font=("Arial", 11, "bold"), width=16, height=1, pady=7, relief="flat",
+                                 font=("Arial", 11, "bold"), width=16, height=1, pady=3, relief="flat",
                                  command=self.dat_tour)
         self.nut_dat.pack(side="right")
 
         # Ưu tiên giữ vùng tổng tiền và nút ở đáy khi cửa sổ co nhỏ.
-        khung_nut.pack_configure(side="bottom", before=khung_form)
-        lbl_ghi_chu.pack_configure(side="bottom", before=khung_form)
-        khung_tien.pack_configure(side="bottom", before=khung_form)
+        khung_nut.pack_configure(side="bottom", before=khung_noi_dung)
+        lbl_ghi_chu.pack_configure(side="bottom", before=khung_noi_dung)
+        khung_tien.pack_configure(side="bottom", before=khung_noi_dung)
+        self.after_idle(cap_nhat_khung)
 
     # Tạo phiếu tạm trong bộ nhớ để dùng chung nghiệp vụ tính tiền.
     def tao_phieu(self, ma_dat_cho):
