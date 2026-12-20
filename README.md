@@ -75,3 +75,24 @@ python utils/sample_data.py
 
 Nhập `YES` khi được yêu cầu xác nhận. **Lưu ý: thao tác này ghi đè cả hai file JSON, làm mất các thay đổi và tài khoản phát sinh trong quá trình sử dụng.** Sau khi hoàn thành, chạy lại `python main.py`. Không cần khởi tạo lại nếu bộ dữ liệu mẫu vẫn còn nguyên.
 
+## 6. Hướng dẫn sử dụng bản đóng gói
+
+Ứng dụng được đóng gói bằng PyInstaller theo chế độ onedir,
+hỗ trợ chạy trực tiếp trên hệ điều hành Windows mà không cần
+cài đặt Python hoặc các thư viện bổ sung.
+
+### Các bước khởi chạy
+
+1. Giải nén toàn bộ thư mục `dist` được cung cấp.
+2. Truy cập thư mục `dist/main`.
+3. Nhấp đúp vào tệp `main.exe` để khởi chạy ứng dụng.
+4. Đăng nhập bằng tài khoản demo tại mục 4 để sử dụng
+   các chức năng tương ứng.
+
+### Lưu ý
+
+- Giữ nguyên cấu trúc thư mục và các thư viện, dữ liệu,
+  hình ảnh đi kèm bản đóng gói.
+- Không di chuyển riêng tệp `main.exe` ra khỏi thư mục chứa ứng dụng.
+- Chức năng tra cứu điểm đến qua API yêu cầu kết nối Internet.
+- Nên sao lưu dữ liệu JSON trước khi khôi phục hoặc thay thế dữ liệu.
